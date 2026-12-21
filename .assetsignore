@@ -1,0 +1,9 @@
+.git/
+.gitignore
+wrangler.jsonc
+.assetsignore
+workers/
+functions/
+*.md
+*.patch
+node_modules/

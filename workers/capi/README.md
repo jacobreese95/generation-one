@@ -3,14 +3,14 @@
 ## Deployment: Cloudflare Worker (standalone)
 
 Since Cloudflare Pages Functions are not supported on this account, deploy the webhook
-as a standalone **Cloudflare Worker**. The code in `functions/api/elvanto-webhook.js`
+as a standalone **Cloudflare Worker**. The code in `workers/capi/elvanto-webhook.js`
 uses the Workers ES module format and deploys directly to Workers.
 
 ### One-time setup
 
 1. Go to **Workers & Pages → Create → Worker**
 2. Name it something like `gen1-elvanto-webhook`
-3. Click **Edit code**, paste the contents of `functions/api/elvanto-webhook.js`, and **Save & Deploy**
+3. Click **Edit code**, paste the contents of `workers/capi/elvanto-webhook.js`, and **Save & Deploy**
 4. Your webhook URL will be: `https://gen1-elvanto-webhook.YOUR-ACCOUNT.workers.dev`
 
 ### Environment variables
