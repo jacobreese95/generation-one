@@ -42,7 +42,7 @@
       + '&text=Generation+One+2026'
       + '&dates=20260917T190000/20260919T210000'
       + '&details=A+free+young+adult+conference+by+Temple+Baptist+Church.'
-      + '&location=Temple+Baptist+Church,+11801+E+Lincoln+St,+Wichita,+KS+67202';
+      + '&location=Temple+Baptist+Church,+11801+E+Lincoln+St,+Wichita,+KS+67207';
     btn.target = '_blank';
     btn.rel = 'noopener noreferrer';
   }
