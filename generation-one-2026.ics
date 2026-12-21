@@ -3,13 +3,35 @@ VERSION:2.0
 PRODID:-//Generation One//Generation One 2026//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:America/Chicago
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+END:STANDARD
+END:VTIMEZONE
 BEGIN:VEVENT
-DTSTART:20260917T190000
-DTEND:20260919T210000
+UID:generation-one-2026@generationoneict.com
+DTSTAMP:20261221T174600Z
+DTSTART;TZID=America/Chicago:20260917T190000
+DTEND;TZID=America/Chicago:20260919T210000
 SUMMARY:Generation One 2026
-DESCRIPTION:A free young adult conference hosted by Temple Baptist Church. Register at https://tithely-5ff4efbc8e44d-200174.elvanto.net/form/c2691ff2-97bf-44d3-97be-fa03cae1cfaf
+DESCRIPTION:A free young adult conference hosted by Temple Baptist Church. 
+ Register at https://tithely-5ff4efbc8e44d-200174.elvanto.net/form/c2691ff2
+ -97bf-44d3-97be-fa03cae1cfaf
 LOCATION:Temple Baptist Church\, 11801 E Lincoln St\, Wichita\, KS 67207
-URL:https://tithely-5ff4efbc8e44d-200174.elvanto.net/form/c2691ff2-97bf-44d3-97be-fa03cae1cfaf
+URL:https://tithely-5ff4efbc8e44d-200174.elvanto.net/form/c2691ff2-97bf-44d
+ 3-97be-fa03cae1cfaf
 STATUS:CONFIRMED
 END:VEVENT
 END:VCALENDAR
