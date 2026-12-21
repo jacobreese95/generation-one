@@ -96,3 +96,16 @@ Markup:
 - The eagle stays in the compact spot, per the logo guidance. The round seal is the Academy's primary logo and isn't used in the bar.
 - Removed `TBA.pngcolor.png`, an unused duplicate of the Academy's `TBA-color.png`.
 - Not changed: the Church logo is still hotlinked from raw.githubusercontent.com, and the bar's links still use htmlpreview URLs. Both wait on the cross-link and canonical-URL decisions.
+
+## Ministry bar standard (added Dec 21, 2026)
+
+Applies the shared ministry bar standard from the Design Consistency Bot (`/workspace/tbc-logo-assets/README.md` and `bar-preview.png`), with the later instruction to show all three logos as white silhouettes in the bar.
+
+- **Logos, hosted locally in `img/logo/`:** new `tbc-wordmark-160.png`, `tbc-wordmark-320.png`, `gen-one-logo-160.png` and `gen-one-logo-320.png`, plus the existing `tba-eagle-256.png` and `tba-eagle-512.png`. Each uses `srcset` 1x/2x. The Church logo is no longer hotlinked from `raw.githubusercontent.com`. The bar no longer loads `img/generation_one_logo_modified.png` (823,391 B), and nothing else on the page references that file.
+- **Layout:** each logo sits in a `.ministry-logo` box, 240x80 on desktop and 180x60 at widths of 640 px or less. Images use `object-fit: contain`, the background is `#7a8fac`, and the label sits below each logo. On a 390 px screen the three items stack vertically.
+- **Sizing:** the Church wordmark fills its box. Generation One is scaled to 94% (`transform: scale(.94)`). The eagle is drawn at 90% of the box height (72 px desktop, 54 px mobile), following the README. On desktop the artwork measures about 62-64 px tall for all three.
+- **Colour:** `filter: brightness(0) invert(1)` is applied only to `.ministry-bar .ministry-logo img`. The round TBA seal is not used anywhere on the site.
+- **Files:** `index.html` (bar markup, inline styles removed), `css/styles.css` (new `.ministry-bar` rules), `js/ministry-bar.js` (fallback markup updated to match; it does nothing while the inline bar exists).
+- **Not changed:** the bar links still use the `htmlpreview.github.io` URLs, pending the canonical-URL decisions. No church app link was added. The header logo still uses its own existing white filter (`css/styles.css` `.brand-logo`).
+- **Page weight** (same-origin bytes loaded by the page, measured in headless Chromium, 1x DPR, lazy images loaded by scrolling): 907,436 B before, 114,213 B after, a drop of 793,223 B. At 2x DPR it went from 933,268 B to 173,166 B. The hotlinked Church logo (100,115 B) is also no longer fetched.
+- **Screenshots:** `/workspace/tbc-orchestrator/reports/gen-one-bar-desktop.png` (1280 px) and `gen-one-bar-mobile.png` (390 px).
