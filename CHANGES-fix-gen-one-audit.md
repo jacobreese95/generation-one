@@ -74,7 +74,7 @@ Markup:
 
 ## Verification
 - Served with `python3 -m http.server` on port 8766. Every same-origin asset referenced by `index.html`, `css/styles.css`, and the JS returned **200**: css/styles.css, js/main.js, js/ministry-bar.js, favicon.ico, the 8 new image files, img/generation_one_logo_modified.png, img/og-image.png, generation-one-2026.ics, and the original testimonial PNGs. All in-page `#` anchors resolve.
-- `git diff main` touches only index.html, css/styles.css, js/main.js (ZIP only), generation-one-2026.ics, and new img/ files. functions/api/, js/ministry-bar.js, and TBA.pngcolor.png are unchanged.
+- `git diff main` touches only index.html, css/styles.css, js/main.js (ZIP only), generation-one-2026.ics, and new img/ files. functions/api/ is unchanged. js/ministry-bar.js changed only for the Academy logo (see below). TBA.pngcolor.png was removed later as an unused duplicate.
 - Patch: `/workspace/gen1-fixes/fix-gen-one-audit.patch` (`git format-patch main --stdout`).
 
 ## Not changed (pending decisions)
@@ -89,3 +89,10 @@ Markup:
 ## Notes
 - The live site still serves the Jul 20 build (`2ce1242`), which has no ministry bar. Nothing here changes deployment.
 - Local commits use the author "Generation One Web Dev <gen-one-web-dev@local>" because no git identity is configured on the box.
+
+## Academy logo in the ministry bar (added Dec 21, 2026, Jacob's logo decision)
+
+- The Academy link in the ministry bar (`index.html:339`, `js/ministry-bar.js:12`) now uses the white-eagle TBA mark hosted locally at `img/logo/tba-eagle-256.png`, with `tba-eagle-512.png` for 2x screens. It no longer hotlinks `raw.githubusercontent.com/.../TBC-Website/main/TBA.png`. The source files come from the Design Consistency Bot's `/workspace/tbc-logo-assets/tba/`.
+- The eagle stays in the compact spot, per the logo guidance. The round seal is the Academy's primary logo and isn't used in the bar.
+- Removed `TBA.pngcolor.png`, an unused duplicate of the Academy's `TBA-color.png`.
+- Not changed: the Church logo is still hotlinked from raw.githubusercontent.com, and the bar's links still use htmlpreview URLs. Both wait on the cross-link and canonical-URL decisions.
