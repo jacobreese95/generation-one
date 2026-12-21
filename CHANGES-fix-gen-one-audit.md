@@ -106,6 +106,10 @@ Applies the shared ministry bar standard from the Design Consistency Bot (`/work
 - **Sizing:** the Church wordmark fills its box. Generation One is scaled to 94% (`transform: scale(.94)`). The eagle is drawn at 90% of the box height (72 px desktop, 54 px mobile), following the README. On desktop the artwork measures about 62-64 px tall for all three.
 - **Colour:** `filter: brightness(0) invert(1)` is applied only to `.ministry-bar .ministry-logo img`. The round TBA seal is not used anywhere on the site.
 - **Files:** `index.html` (bar markup, inline styles removed), `css/styles.css` (new `.ministry-bar` rules), `js/ministry-bar.js` (fallback markup updated to match; it does nothing while the inline bar exists).
-- **Not changed:** the bar links still use the `htmlpreview.github.io` URLs, pending the canonical-URL decisions. No church app link was added. The header logo still uses its own existing white filter (`css/styles.css` `.brand-logo`).
+- **Not changed:** the Academy link still uses its `htmlpreview.github.io` URL until Academy hosting is up. No church app link was added. The header logo still uses its own existing white filter (`css/styles.css` `.brand-logo`).
 - **Page weight** (same-origin bytes loaded by the page, measured in headless Chromium, 1x DPR, lazy images loaded by scrolling): 907,436 B before, 114,213 B after, a drop of 793,223 B. At 2x DPR it went from 933,268 B to 173,166 B. The hotlinked Church logo (100,115 B) is also no longer fetched.
 - **Screenshots:** `/workspace/tbc-orchestrator/reports/gen-one-bar-desktop.png` (1280 px) and `gen-one-bar-mobile.png` (390 px).
+
+## Ministry bar Church link
+
+- The bar's Church link now points to the live church site, https://tbc-website.jacobreese95.workers.dev/, in `index.html` and `js/ministry-bar.js`. This is the interim URL until the main domain moves in July 2027. The Academy link stays on htmlpreview until its hosting is up.
