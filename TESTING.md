@@ -40,7 +40,7 @@ Service workers are blocked so each run sees fresh files.
 - the `#expect`, `#stories` and `#schedule` nav links jump to their sections;
 - the countdown is filled in by `js/main.js`.
 
-The Cloudflare Worker `functions/api/elvanto-webhook.js` (ES module) is covered by the JS syntax check.
+The Cloudflare Worker `workers/capi/elvanto-webhook.js` (moved from `functions/api/` on main) (ES module) is covered by the JS syntax check.
 
 ## HTML validation config
 
@@ -83,8 +83,8 @@ runs on every pull request and every push to any branch:
 
 The status check name GitHub shows is **`test`** (workflow "Tests").
 
-## Known failures on `main` when this suite was added
+## Known failures on `main` when this suite was added (re-checked on origin/main a10d4c8)
 
-- `index.html:25`: `<img>` (Meta Pixel `<noscript>` fallback) is inside `<head>` (element-permitted-content).
-- `index.html:277`: `aria-label` on a `<div>` with no role (aria-label-misuse).
-- warning only: `index.html:94`: deprecated `frameborder` on the YouTube `<iframe>`.
+- `index.html:36`: `<img>` (Meta Pixel `<noscript>` fallback) is inside `<head>` (element-permitted-content).
+- `index.html:300`: `aria-label` on a `<div>` with no role (aria-label-misuse).
+- warning only: `index.html:108`: deprecated `frameborder` on the YouTube `<iframe>`.
