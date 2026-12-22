@@ -850,7 +850,7 @@ a { color: inherit; text-decoration: none; }
   color: #fff;
   text-decoration: none;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 15.2px;
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -885,7 +885,7 @@ a { color: inherit; text-decoration: none; }
     padding: 1.5rem .5rem 1.8rem;
   }
   .ministry-bar a {
-    font-size: .9rem;
+    font-size: 14px;
   }
   .ministry-bar .ministry-logo {
     width: 180px;
@@ -1308,11 +1308,13 @@ html:not(.js) .video-facade { display: none; }
 /* Ministry bar labels: white on #7a8fac was 3.31:1; navy #0D1B40 on #7a8fac is 5.09:1.
    Box sizes, background and logo filters are unchanged. */
 .ministry-bar a { color: var(--ink-navy); }
+/* Shared navy bar-label style: hovering a bar link underlines its label. */
+.ministry-bar a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
 /* Keyboard focus on bar links: white ring (3.31:1 against #7a8fac; cyan would be 1.59:1) */
 .ministry-bar a:focus-visible {
   outline: 2px solid #fff;
-  outline-offset: 4px;
-  border-radius: 6px;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 /* Mobile section rhythm (860px and below): gaps between sections were 128 / 112 / 136px; now all 128px.
