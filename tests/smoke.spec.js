@@ -31,7 +31,23 @@ test.describe("Generation One key elements", () => {
   }
 
   test("countdown shows numbers (js/main.js ran)", async ({ page }) => {
-    await page.goto("/index.html");
+    // Pin the clock before the event and force the live state, so this keeps
+    // passing once fix/after-event-state hides the countdown after the event.
+    // main ignores ?event_state, so the pinned pre-event clock covers main.
+    await page.clock.install({ time: new Date("2026-09-01T12:00:00-05:00") });
+    await page.goto("/index.html?event_state=live");
     await expect(page.locator("#cd-days")).not.toHaveText("--");
+  });
+
+  test("after-event state hides countdown and Register, shows wrapped notice", async ({ page }) => {
+    await page.goto("/index.html?event_state=over");
+    // fix/after-event-state is not on main yet; skip (visibly) until its notice exists.
+    test.skip(
+      (await page.locator("#event-over-notice").count()) === 0,
+      "requires fix/after-event-state (#event-over-notice not present)",
+    );
+    await expect(page.locator("#countdown")).toBeHidden();
+    await expect(page.locator(".nav-cta")).toBeHidden();
+    await expect(page.locator("#event-over-notice")).toBeVisible();
   });
 });
