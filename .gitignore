@@ -19,3 +19,7 @@ build/
 # Env
 .env
 .env.local
+
+# QA test output
+test-results/
+playwright-report/
