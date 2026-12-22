@@ -7,3 +7,5 @@ functions/
 *.md
 *.patch
 node_modules/
+.wrangler/
+.dev.vars*

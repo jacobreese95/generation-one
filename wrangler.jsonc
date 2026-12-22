@@ -3,5 +3,6 @@
   "name": "generation-one",
   "compatibility_date": "2026-12-21",
   "assets": { "directory": "./" },
-  "workers_dev": true
+  "workers_dev": true,
+  "preview_urls": false
 }
