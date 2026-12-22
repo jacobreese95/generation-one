@@ -1172,3 +1172,14 @@ html.event-over .event-over-notice {
 }
 html.event-over .nav-cta,
 html.event-over a[href*="elvanto.net/form/"] { display: none; }
+
+/* After-event state, final section: also hide the "Be part of Generation One
+   2026" / "Register today, it's free..." CTA copy and the "Save to Calendar"
+   button (Design request). The wrapped notice becomes the only content of the
+   section, so its bottom margin (which spaced it from the buttons) is removed
+   to avoid an empty gap below it. Live state and no-JS are unchanged. */
+html.event-over .final-cta .final-title,
+html.event-over .final-cta .final-sub,
+html.event-over .final-cta #add-to-cal,
+html.event-over .final-cta .cta-row { display: none; }
+html.event-over .final-cta .event-over-notice { margin-bottom: 0; }
