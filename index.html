@@ -32,13 +32,14 @@
     fbq('init', '877284301688229');
     fbq('track', 'PageView');
   </script>
-  <noscript>
-    <img height="1" width="1" style="display:none"
-      src="https://www.facebook.com/tr?id=877284301688229&ev=PageView&noscript=1">
-  </noscript>
   <!-- End Meta Pixel -->
 </head>
 <body>
+<!-- Meta Pixel (no-JS fallback) -->
+<noscript>
+  <img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=877284301688229&ev=PageView&noscript=1">
+</noscript>
 
 <!-- ── NAV ───────────────────────────────────────────────── -->
 <nav class="site-nav" aria-label="Main navigation">
@@ -297,7 +298,7 @@
     <h2 class="final-title">Be part of Generation One 2026</h2>
     <p class="final-sub">This generation won't reach itself. Register today, it's free, it's yours, and it starts with showing up.</p>
 
-    <div class="countdown" id="countdown" aria-label="Time until event">
+    <div class="countdown" id="countdown" role="timer" aria-label="Time until event">
       <div class="cd-unit">
         <div class="cd-num" id="cd-days">--</div>
         <div class="cd-label">Days</div>
