@@ -1,6 +1,7 @@
 # Changes: fix/polish-1
 
 Branch: fix/polish-1, cut from origin/main b6165d2. Not merged, no PR.
+Update: origin/main moved to 512f4ff (PR #14, footer cross-links) while this branch was in progress. main was merged into the branch. The only conflict was that both branches appended CSS at the end of css/styles.css; it was resolved by keeping main's footer block unchanged, followed by the polish block. The branch now merges cleanly into 512f4ff.
 Scope: small performance, accessibility and tap-target polish that needs no content or design decisions.
 Only css/styles.css changed (one block appended at the end). No HTML, JS, wording, content, phone numbers, Meta Pixel, event/registration logic, ministry bar or footer changes. The footer was left alone so feat/footer-crosslinks merges cleanly.
 
@@ -44,4 +45,4 @@ Section spacing (vertical rhythm) is unchanged; see "Left for a decision".
 - Render-blocking Google Fonts CSS: Lighthouse estimates about 780 ms. Loading it asynchronously risks a bigger font-swap layout shift (CLS 0.03 today comes from the font swap). Self-hosting the fonts is an option.
 - Cache headers: all assets are served with Cache-Control: public, max-age=0, must-revalidate plus ETag. A _headers file works for Workers static assets (tested with wrangler dev 4.177: rules applied, _headers itself returns 404). But CSS, JS and image names are not fingerprinted, so a long max-age could serve stale files after a deploy. A short max-age is possible; Lighthouse did not flag the site's own files.
 - Unused files in the repo: img/Genna.png, img/Mackinzie.png, img/Tyler.png (about 3.8 MB total) and img/generation_one_logo_modified-440.* are not referenced by the page. They don't affect visitors' page speed.
-- Footer: not touched because of feat/footer-crosslinks. No footer issues were found.
+- Footer: not touched because of feat/footer-crosslinks (now merged to main as 512f4ff). No footer issues were found. The new footer cross-links are 44px tall on desktop and 48px on mobile.
