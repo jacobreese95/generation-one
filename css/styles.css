@@ -1215,3 +1215,43 @@ html:not(.js) .video-facade { display: none; }
   .footer-sites-list a,
   .footer-sites-current { font-size: 16px; min-height: 48px; padding: 8px 12px; }
 }
+
+/* ── Polish 1 (fix/polish-1) ──────────────────────────────── */
+/* Keyboard focus: the hero/final buttons had only the browser default outline */
+.btn-primary:focus-visible,
+.btn-ghost:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+}
+.btn-primary:focus-visible { outline-color: var(--cloud-white); }
+
+/* Countdown labels: rgba(244,246,250,.45) was about 4.2:1 on the countdown tiles; .5 is about 4.8:1 */
+.cd-label { color: rgba(244, 246, 250, 0.5); }
+
+/* Mobile header logo link: taller tap area (at least 44px) without moving the logo or changing the header height */
+@media (max-width: 860px) {
+  .brand {
+    align-self: stretch;
+    padding-inline: 6px;
+    margin-inline: -6px;
+  }
+}
+@media (min-width: 861px) {
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Respect reduced motion for hover/transition effects too */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .btn-primary:hover,
+  .nav-cta:hover,
+  .expect-card:hover { transform: none; }
+}
