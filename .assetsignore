@@ -9,3 +9,11 @@ functions/
 node_modules/
 .wrangler/
 .dev.vars*
+package.json
+package-lock.json
+playwright.config.js
+qa.config.json
+.htmlvalidate.json
+.htmlvalidateignore
+scripts/
+tests/

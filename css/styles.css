@@ -2,6 +2,44 @@
    Generation One 2026 — styles.css
    ============================================================ */
 
+/* ── Self-hosted fonts (latin subset, SIL OFL 1.1, see fonts/LICENSE.txt) ── */
+/* Inter is a variable font: one file covers weights 400-700. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/inter-latin-var.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/poppins-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/poppins-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/poppins-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/poppins-500-italic.woff2') format('woff2');
+}
+
 /* ── Reset ──────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -1254,4 +1292,32 @@ html:not(.js) .video-facade { display: none; }
   .btn-primary:hover,
   .nav-cta:hover,
   .expect-card:hover { transform: none; }
+}
+
+/* ── Polish 2 (fix/polish-2) ──────────────────────────────── */
+/* Register buttons: navy #0D1B40 text on the cyan gradient (about 8:1) instead of white (about 1.7-2.1:1) */
+.nav-cta,
+.btn-primary { color: var(--ink-navy); }
+/* Focus ring sits 3px outside the button on the dark header/hero background.
+   White stays visible there; on the cyan header button a cyan ring would blend into the button edge. */
+.btn-primary:focus-visible { outline-color: var(--cloud-white); }
+
+/* "fan favorite" tag: #2B6FD4 on its tint was about 4.05:1; --slate-mid #1A3468 is about 10:1. Slightly larger text. */
+.disc-tag { color: var(--slate-mid); font-size: 11.5px; }
+
+/* Ministry bar labels: white on #7a8fac was 3.31:1; navy #0D1B40 on #7a8fac is 5.09:1.
+   Box sizes, background and logo filters are unchanged. */
+.ministry-bar a { color: var(--ink-navy); }
+/* Keyboard focus on bar links: white ring (3.31:1 against #7a8fac; cyan would be 1.59:1) */
+.ministry-bar a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Mobile section rhythm (860px and below): gaps between sections were 128 / 112 / 136px; now all 128px.
+   schedule top 48 -> 64, final CTA top 72 -> 64. Desktop unchanged. */
+@media (max-width: 860px) {
+  .section-light#schedule { padding-top: 64px; }
+  .final-cta { padding-top: 64px; }
 }
