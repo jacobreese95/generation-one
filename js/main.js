@@ -48,19 +48,45 @@
   }
 })();
 
-// ── Watch video button ──────────────────────────────────────
+// ── Video facade (click-to-load YouTube) ────────────────────
+// The page shows a local poster with a play button instead of loading the YouTube
+// player up front. Clicking it (or "Watch the 2-Min Story") swaps in the
+// youtube-nocookie iframe with autoplay.
 (function () {
-  const btn    = document.querySelector('a[href="#video"]');
-  const frame  = document.querySelector('.video-frame');
-  const iframe = frame ? frame.querySelector('iframe') : null;
+  const frame = document.querySelector('.video-frame');
+  if (!frame) return;
 
-  if (!btn || !frame || !iframe) return;
+  function play() {
+    const facade = frame.querySelector('.video-facade');
+    if (!facade) return frame.querySelector('iframe');
+    const id = facade.getAttribute('data-video-id');
+    const iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0';
+    iframe.title = 'Generation One 2026 Official Promo';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    facade.replaceWith(iframe);
+    return iframe;
+  }
 
-  btn.addEventListener('click', function (e) {
+  frame.addEventListener('click', function (e) {
+    const facade = e.target.closest('.video-facade');
+    if (!facade) return;
+    // Let modified clicks (new tab, etc.) follow the normal YouTube link
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    frame.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    iframe.src = 'https://www.youtube.com/embed/P7Zjhh2nW6w?autoplay=1&rel=0';
+    const iframe = play();
+    if (iframe) iframe.focus({ preventScroll: true });
   });
+
+  const btn = document.querySelector('a[href="#video"]');
+  if (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      frame.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      play();
+    });
+  }
 })();
 
 // ── Scroll Reveal ───────────────────────────────────────────
