@@ -774,7 +774,6 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (max-width: 760px) {
-  .nav-links { display: none; }
   .nav-right { gap: 14px; }
 }
 
@@ -863,4 +862,173 @@ a { color: inherit; text-decoration: none; }
     width: 54px;
     height: 54px;
   }
+}
+
+/* ── Mobile navigation (below 860px) ─────────────────────── */
+/* The toggle is hidden unless JavaScript runs (js/nav.js + the .js class set in <head>).
+   Without JavaScript the section links stay visible, wrapped onto their own row. */
+.site-nav { position: sticky; } /* also the containing block for the mobile menu panel */
+
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(244, 246, 250, 0.22);
+  border-radius: 12px;
+  background: rgba(244, 246, 250, 0.06);
+  color: var(--cloud-white);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nav-toggle-bars,
+.nav-toggle-bars::before,
+.nav-toggle-bars::after {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.2s var(--ease-out), opacity 0.15s ease;
+}
+
+.nav-toggle-bars { position: relative; }
+.nav-toggle-bars::before,
+.nav-toggle-bars::after { content: ""; position: absolute; left: 0; }
+.nav-toggle-bars::before { top: -6px; }
+.nav-toggle-bars::after  { top: 6px; }
+
+.nav-open .nav-toggle-bars { background: transparent; }
+.nav-open .nav-toggle-bars::before { transform: translateY(6px) rotate(45deg); }
+.nav-open .nav-toggle-bars::after  { transform: translateY(-6px) rotate(-45deg); }
+
+.nav-toggle:focus-visible,
+.nav-links a:focus-visible,
+.nav-cta:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+}
+
+@media (max-width: 860px) {
+  .nav-wrap { flex-wrap: wrap; row-gap: 4px; }
+  .brand { margin-right: auto; }
+
+  /* No-JS fallback: links visible on their own row under the logo and Register button */
+  .nav-right { display: contents; }
+  .nav-links {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding-bottom: 6px;
+  }
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+  }
+  .nav-cta {
+    order: 1;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+    padding: 10px 18px;
+  }
+
+  /* With JavaScript: hamburger button + dropdown panel */
+  .js .nav-toggle { display: inline-flex; order: 2; margin-left: 10px; }
+  /* Keep Register visible in the header bar; the panel holds only the section links */
+  .js .nav-right { display: flex; position: static; padding: 0; background: none; border: 0; box-shadow: none; max-height: none; overflow: visible; }
+  .js .nav-links { display: none; }
+  .js .nav-open .nav-links {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 8px 20px 16px;
+    background: rgba(7, 14, 40, 0.98);
+    border-bottom: 1px solid rgba(244, 246, 250, 0.1);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+  }
+  .js .nav-links {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding-bottom: 0;
+  }
+  .js .nav-links li { display: flex; }
+  .js .nav-links a {
+    flex: 1;
+    min-height: 48px;
+    padding: 0 12px;
+    font-size: 17px;
+    border-radius: 10px;
+    color: rgba(244, 246, 250, 0.85);
+  }
+  .js .nav-links a:hover,
+  .js .nav-links a:focus-visible { background: rgba(244, 246, 250, 0.06); }
+  .js .nav-cta { min-height: 44px; }
+
+  body.nav-locked { overflow: hidden; }
+}
+
+/* ── Mobile layout (phones and small tablets) ────────────── */
+@media (max-width: 860px) {
+  .brand-logo { height: 72px; }
+  [id] { scroll-margin-top: 96px; }
+
+  .hero { padding-top: 56px; }
+  .hero-content { padding-bottom: 44px; }
+  .hero-video { padding-bottom: 40px; }
+  .hero-quote-wrap { padding: 44px 0 52px; }
+  .section-light { padding: 48px 0 64px; }
+  .section-dark { padding: 64px 0; }
+  .section-head { margin-bottom: 36px; }
+  .final-cta { padding: 72px 0 64px; }
+
+  /* Body text at least 16px on small screens */
+  .expect-card p,
+  .schedule-detail p,
+  .section-sub,
+  .footer-address { font-size: 16px; }
+  .expect-card h3 { font-size: 16px; }
+  .schedule-detail h3 { font-size: 17px; }
+  .btn-primary,
+  .btn-ghost { font-size: 16px; min-height: 48px; }
+
+  
+}
+
+@media (max-width: 600px) {
+  .wrap { padding-left: 20px; padding-right: 20px; }
+  .headline { font-size: clamp(2.1rem, 10.5vw, 2.6rem); }
+  .hero { padding-top: 44px; }
+
+  .cta-row { flex-direction: column; align-items: stretch; }
+  .cta-row .btn-primary,
+  .cta-row .btn-ghost { justify-content: center; width: 100%; max-width: 340px; margin: 0 auto; }
+
+  .expect-card { padding: 24px 20px; }
+  .t-card { padding: 24px 20px; }
+
+  .schedule-row { padding: 18px 0; }
+
+  .countdown { gap: 6px; }
+  .cd-unit { flex: 0 1 92px; min-width: 0; padding: 12px 8px; }
+  .cd-sep { font-size: 22px; }
+}
+
+@media (max-width: 380px) {
+  .brand-logo { height: 56px; }
+  .nav-cta { font-size: 13px; padding: 8px 12px; }
+  .wrap { padding-left: 16px; padding-right: 16px; }
 }

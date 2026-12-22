@@ -21,6 +21,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="css/styles.css">
+  <!-- Marks JS as available before first paint, so the mobile menu toggle can replace the link row without a flash -->
+  <script>document.documentElement.classList.add('js');</script>
 
   <!-- Meta Pixel -->
   <script>
@@ -51,13 +53,16 @@
       </picture>
     </a>
     <div class="nav-right">
-      <ul class="nav-links">
+      <ul class="nav-links" id="nav-menu">
         <li><a href="#expect">What to Expect</a></li>
         <li><a href="#stories">Stories</a></li>
         <li><a href="#schedule">Schedule</a></li>
       </ul>
       <a class="nav-cta" href="https://tithely-5ff4efbc8e44d-200174.elvanto.net/form/c2691ff2-97bf-44d3-97be-fa03cae1cfaf" target="_blank" rel="noopener noreferrer" onclick="fbq('track', 'Lead', {content_name: 'Gen1 Registration Click'})">Register — It's Free</a>
     </div>
+    <button class="nav-toggle" type="button" aria-controls="nav-menu" aria-expanded="false" aria-label="Menu">
+      <span class="nav-toggle-bars" aria-hidden="true"></span>
+    </button>
   </div>
 </nav>
 
@@ -342,6 +347,7 @@
 
 
 <script src="js/main.js"></script>
+<script src="js/nav.js" defer></script>
 <script src="js/ministry-bar.js"></script>
 </body>
 </html>
