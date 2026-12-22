@@ -1133,3 +1133,85 @@ html:not(.js) .video-facade { display: none; }
 @media (max-width: 380px) {
   .nav-wrap { padding-top: 14px; padding-bottom: 14px; }
 }
+
+/* ── Footer cross-links: Temple Baptist sites ────────────── */
+/* Text links inside the existing footer, in Gen One's look (navy, cyan, Poppins/Inter).
+   Generation One is the current page, so it is plain text with aria-current="page", not a link. */
+.footer-sites {
+  margin-top: 24px;
+  padding-top: 20px;
+  width: 100%;
+  max-width: 640px;
+  border-top: 1px solid rgba(30, 196, 232, 0.28);
+}
+.footer-sites-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  margin-bottom: 6px;
+}
+.footer-sites-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 8px;
+}
+.footer-sites-list li {
+  display: flex;
+  align-items: center;
+}
+.footer-sites-list li + li::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(30, 196, 232, 0.6);
+  margin-right: 8px;
+}
+.footer-sites-list a,
+.footer-sites-current {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 6px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.footer-sites-list a {
+  color: var(--cloud-white);
+  text-decoration: underline;
+  text-decoration-color: rgba(30, 196, 232, 0.7);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  border-radius: 6px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+.footer-sites-list a:hover {
+  color: var(--accent-cyan);
+  text-decoration-color: var(--accent-cyan);
+}
+.footer-sites-list a:focus-visible {
+  outline: 3px solid var(--accent-cyan);
+  outline-offset: 2px;
+  color: var(--accent-cyan);
+}
+.footer-sites-current {
+  color: rgba(244, 246, 250, 0.72);
+  font-weight: 600;
+}
+@media (max-width: 860px) {
+  .footer-sites-label { font-size: 13px; }
+  .footer-sites-list { flex-direction: column; gap: 0; }
+  .footer-sites-list li + li::before { display: none; }
+  .footer-sites-list a,
+  .footer-sites-current { font-size: 16px; min-height: 48px; padding: 8px 12px; }
+}
