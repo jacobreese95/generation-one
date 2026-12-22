@@ -14,7 +14,7 @@ Addresses design audit item 1 for Generation One (`/workspace/tbc-design-audit/i
   - shows a small neutral notice in the countdown's place.
 - `index.html`: the notice is added right after the countdown in the final CTA section. It is hidden by default.
 - QA override: `?event_state=live` forces the live state and `?event_state=over` forces the after-event state. Any other value is ignored.
-- Countdown: it never shows negative numbers or `0/00/00`. Once less than a minute remains before the start (Sept 17, 7:00 pm), the countdown block is hidden (`html.countdown-done`) instead of showing zeros. Before, it showed `0 Days 00 Hours 00 Mins` from the start until... indefinitely.
+- Countdown: it never shows negative numbers or `0/00/00`. Once less than a minute remains before the start (Sept 17, 7:00 pm), the countdown block is hidden (`html.countdown-done`) instead of showing zeros. Before, it showed `0 Days 00 Hours 00 Mins` from the start onward.
 - Meta Pixel: untouched. The `Lead` tracking on the Register buttons is unchanged and still fires when the buttons are visible (checked by clicking all three in the live state).
 
 ## Placeholder wording (Jacob to confirm)
