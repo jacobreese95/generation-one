@@ -2,30 +2,56 @@
    Generation One 2026 — main.js
    ============================================================ */
 
-// ── Countdown ──────────────────────────────────────────────
+// ── Event state + countdown ────────────────────────────────
 (function () {
-  const EVENT = new Date('2026-09-17T19:00:00');
+  // Countdown target: when Generation One 2026 starts (Thu Sept 17, 7:00 pm).
+  const EVENT_START = new Date('2026-09-17T19:00:00');
+
+  // EVENT END: end of Saturday, Sept 19, 2026, in America/Chicago (midnight as
+  // Sept 19 turns into Sept 20, Central Daylight Time, UTC-5).
+  // >>> To reuse the site for the next event, change this one line (keep the
+  // >>> -05:00 offset for summer/CDT dates, or use -06:00 for winter/CST dates).
+  const EVENT_END = new Date('2026-09-20T00:00:00-05:00');
+
+  // QA override: ?event_state=live forces the before/during-event page,
+  // ?event_state=over forces the after-event page. Any other value is ignored.
+  const override = new URLSearchParams(window.location.search).get('event_state');
+  const isOver = override === 'over' ? true
+               : override === 'live' ? false
+               : Date.now() >= EVENT_END.getTime();
+
+  const root = document.documentElement;
+  root.classList.toggle('event-over', isOver);
+  root.classList.toggle('event-live', !isOver);
+
+  const countdown = document.getElementById('countdown');
   const daysEl  = document.getElementById('cd-days');
   const hoursEl = document.getElementById('cd-hours');
   const minsEl  = document.getElementById('cd-mins');
 
-  if (!daysEl) return;
+  if (!countdown || !daysEl || !hoursEl || !minsEl) return;
 
   function pad(n) { return String(n).padStart(2, '0'); }
 
+  let timer = null;
   function tick() {
-    const diff  = Math.max(0, EVENT - Date.now());
-    const days  = Math.floor(diff / 864e5);
-    const hours = Math.floor((diff % 864e5) / 36e5);
-    const mins  = Math.floor((diff % 36e5)  / 6e4);
-
-    daysEl.textContent  = days;
-    hoursEl.textContent = pad(hours);
-    minsEl.textContent  = pad(mins);
+    const diff = EVENT_START - Date.now();
+    // Never show negative numbers or 0/00/00: once the start time has passed,
+    // hide the countdown block (CSS: html.countdown-done .countdown).
+    // (diff < 60000 means under a minute left, which would display as 0/00/00.)
+    if (!(diff >= 60000)) {
+      root.classList.add('countdown-done');
+      if (timer) clearInterval(timer);
+      return;
+    }
+    daysEl.textContent  = Math.floor(diff / 864e5);
+    hoursEl.textContent = pad(Math.floor((diff % 864e5) / 36e5));
+    minsEl.textContent  = pad(Math.floor((diff % 36e5)  / 6e4));
   }
 
+  if (isOver) return; // countdown is hidden in the after-event state
   tick();
-  setInterval(tick, 30000);
+  if (!root.classList.contains('countdown-done')) timer = setInterval(tick, 30000);
 })();
 
 // ── Add to Calendar ─────────────────────────────────────────

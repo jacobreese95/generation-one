@@ -1135,3 +1135,42 @@ html:not(.js) .video-facade { display: none; }
 @media (max-width: 380px) {
   .nav-wrap { padding-top: 14px; padding-bottom: 14px; }
 }
+
+/* ── After-event state ─────────────────────────────────────
+   js/main.js adds .event-over to <html> once the event end time has passed
+   (or with ?event_state=over). It hides the countdown and every Register
+   button/link (including the header .nav-cta that stays visible on mobile)
+   and shows the neutral "wrapped" notice in the countdown's place.
+   Without JavaScript neither class is set, so the page looks as before. */
+.event-over-notice { display: none; }
+html.event-over .countdown,
+html.countdown-done .countdown { display: none; }
+html.event-over .event-over-notice {
+  display: block;
+  max-width: 520px;
+  margin: 0 auto 36px;
+  padding: 20px 24px;
+  border: 1px solid rgba(244, 246, 250, 0.14);
+  border-radius: 14px;
+  background: rgba(244, 246, 250, 0.05);
+}
+.event-over-text {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  color: var(--cloud-white);
+  line-height: 1.5;
+}
+.event-over-contact {
+  margin-top: 8px;
+  font-size: 15px;
+  color: rgba(244, 246, 250, 0.7);
+}
+.event-over-contact a {
+  color: var(--accent-cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+html.event-over .nav-cta,
+html.event-over a[href*="elvanto.net/form/"] { display: none; }
