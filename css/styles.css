@@ -1311,14 +1311,20 @@ html:not(.js) .video-facade { display: none; }
 /* "fan favorite" tag: #2B6FD4 on its tint was about 4.05:1; --slate-mid #1A3468 is about 10:1. Slightly larger text. */
 .disc-tag { color: var(--slate-mid); font-size: 11.5px; }
 
-/* Ministry bar labels: white on #7a8fac was 3.31:1; navy #0D1B40 on #7a8fac is 5.09:1.
-   Box sizes, background and logo filters are unchanged. */
-.ministry-bar a { color: var(--ink-navy); }
+/* Gen One themed ministry bar (Jacob, Dec 22, 2026): replaces the shared #7a8fac background for Gen One only.
+   Bar is navy #0D1B40, one step lighter than the deep navy #070E28 footer above it (1.13:1), so a 2px cyan
+   #1EC4E8 top rule separates them. Labels white (16.83:1). Hover underline and focus ring cyan #1EC4E8 (8.11:1).
+   White logo silhouettes on navy: 16.83:1. Sizes, weight, case, spacing, boxes and breakpoints are unchanged. */
+.ministry-bar {
+  background: var(--ink-navy);
+  border-top: 2px solid var(--accent-cyan);
+}
+.ministry-bar a { color: #fff; }
 /* Shared navy bar-label style: hovering a bar link underlines its label. */
-.ministry-bar a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
-/* Keyboard focus on bar links: white ring (3.31:1 against #7a8fac; cyan would be 1.59:1) */
+.ministry-bar a:hover{text-decoration:underline;text-decoration-color:var(--accent-cyan);text-underline-offset:3px;text-decoration-thickness:2px}
+/* Keyboard focus on bar links: cyan ring, 8.11:1 against the navy bar */
 .ministry-bar a:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--accent-cyan);
   outline-offset: 2px;
   border-radius: 4px;
 }
