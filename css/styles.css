@@ -1032,3 +1032,106 @@ a { color: inherit; text-decoration: none; }
   .nav-cta { font-size: 13px; padding: 8px 12px; }
   .wrap { padding-left: 16px; padding-right: 16px; }
 }
+
+/* ── Skip link ───────────────────────────────────────────── */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--accent-cyan);
+  color: var(--ink-navy);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  transform: translateY(-200%);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: none;
+  outline: 2px solid var(--cloud-white);
+  outline-offset: 2px;
+}
+#main:focus { outline: none; }
+
+/* ── Header logo ─────────────────────────────────────────── */
+/* img/logo/gen-one-logo-*.png is trimmed, so the image is sized to about 46% of the
+   old heights. That keeps the logo artwork the same size on screen as before. */
+.brand-logo { height: 46px; }
+
+/* ── Video facade (click-to-load) ────────────────────────── */
+.video-facade {
+  position: absolute;
+  inset: 0;
+  display: block;
+  cursor: pointer;
+}
+.video-facade picture,
+.video-facade img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.video-facade img { object-fit: cover; }
+.video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: block;
+  line-height: 0;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.45));
+  transition: transform 0.15s ease;
+}
+.video-play-bg { fill: #212121; fill-opacity: 0.8; transition: fill 0.15s ease, fill-opacity 0.15s ease; }
+.video-facade:hover .video-play { transform: translate(-50%, -50%) scale(1.06); }
+.video-facade:hover .video-play-bg { fill: #f00; fill-opacity: 1; }
+.video-facade:focus-visible {
+  outline: 3px solid var(--accent-cyan);
+  outline-offset: -3px;
+}
+.video-facade:focus-visible .video-play-bg { fill: var(--accent-blue); fill-opacity: 1; }
+.video-frame noscript,
+.video-frame noscript iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ── Contrast (WCAG AA) ──────────────────────────────────── */
+/* Same cloud-white text color, less transparent: footer 3.33:1 -> about 5.8:1 */
+.footer-address { color: rgba(244, 246, 250, 0.55); }
+/* Testimonial names 3.3:1 on the lighter end of the section gradient -> about 4.9:1 */
+.t-name { color: rgba(244, 246, 250, 0.7); }
+
+/* ── Small labels on mobile: at least 13px ───────────────── */
+@media (max-width: 860px) {
+  .brand-logo { height: 33px; }
+  .eyebrow,
+  .section-label,
+  .day-abbr,
+  .logistics-card .small,
+  .cd-label,
+  .t-name { font-size: 13px; }
+}
+@media (max-width: 600px) {
+  .eyebrow { font-size: 13px; }
+}
+@media (max-width: 380px) {
+  .brand-logo { height: 26px; }
+}
+/* No JavaScript: show the plain embed instead of the click-to-load poster */
+html:not(.js) .video-facade { display: none; }
+/* Keep the header bar the same height as before the logo swap (the old file had
+   transparent padding above and below the artwork). */
+.nav-wrap { padding-top: 32px; padding-bottom: 32px; }
+@media (max-width: 860px) {
+  .nav-wrap { padding-top: 19px; padding-bottom: 19px; }
+}
+@media (max-width: 380px) {
+  .nav-wrap { padding-top: 14px; padding-bottom: 14px; }
+}
