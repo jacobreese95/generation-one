@@ -48,6 +48,11 @@ nothing in this folder is ever published as a site file.
   listed in `GEN1_TICKET_TYPE_IDS`. While that list is empty it sends nothing and
   logs `ticket_type_id not allowlisted: <id>`, so the Gen One ids can be read
   from the logs after the first test registration.
+- **Status filter:** a registration is sent only when its `submission_status`
+  is listed in `SEND_STATUSES` (default `p,a`: pending and approved). Declined
+  registrations (`d`), and any missing or unknown status, are skipped and logged
+  as `status skipped: <value>` (`(missing)` when absent). The status check runs
+  after the ticket-type allowlist.
 - Bodies over 64 KB are rejected with `413`.
 - **Optional `ELVANTO_VERIFY`** (off by default) adds a check that the
   registration really exists in Elvanto. See below.
@@ -61,7 +66,7 @@ One event per accepted submission:
 | `event_name` | `CompleteRegistration` |
 | `event_time` | now (Unix seconds) |
 | `event_id` | `elvanto-<submission_id>` |
-| `action_source` | `ACTION_SOURCE` var (default `website`) |
+| `action_source` | `ACTION_SOURCE` var (default `other`) |
 | `event_source_url` | `https://generationoneict.com/` |
 | `user_data.em` | email, trimmed and lowercased, SHA-256 |
 | `user_data.ph` | phone digits only, SHA-256. 10 digits → `1` added in front; 11 digits starting with `1` → kept; other 11–15 digit numbers → kept; anything else → omitted. Uses `phone_number`, or `mobile_number` if phone is empty |
@@ -110,7 +115,8 @@ Plain vars (in `wrangler.jsonc`):
 | `META_PIXEL_ID` | `877284301688229` | |
 | `META_API_VERSION` | `v27.0` | Change here when Meta retires a version |
 | `GEN1_TICKET_TYPE_IDS` | `""` | Comma-separated Gen One ticket type UUIDs. Empty = send nothing |
-| `ACTION_SOURCE` | `website` | See the action_source note below |
+| `ACTION_SOURCE` | `other` | See the action_source note below |
+| `SEND_STATUSES` | `p,a` | Comma-separated `submission_status` values that are sent. `d` = declined is skipped |
 | `ELVANTO_VERIFY` | `false` | `"true"` turns on the Elvanto lookup |
 | `META_TEST_EVENT_CODE` | unset | Optional. Set only while testing |
 
@@ -182,7 +188,7 @@ curl -i -X POST "https://gen-one-capi.jacobreese95.workers.dev/elvanto/<WEBHOOK_
 Expected: `HTTP 200` and `{"received":true}`. Check **Test events** for a
 server `CompleteRegistration`. A wrong token should return `404`.
 
-5. Try `ACTION_SOURCE` `website` and `other` in Test Events (see note below) and keep whichever Meta accepts without warnings.
+5. `ACTION_SOURCE` defaults to `other`. After Jacob's deploy go, compare `website` and `other` in Test Events (see note below) and keep whichever Meta accepts without warnings.
 
 ### 5. Elvanto webhook
 In Elvanto: **Settings → Developers → Webhooks → Add**
@@ -207,9 +213,10 @@ as server `CompleteRegistration` events.
 
 Meta expects `client_user_agent` in `user_data` when `action_source` is
 `website`. Elvanto's webhook does not include the registrant's browser user
-agent, so this Worker does not send one. Test both `"website"` and `"other"`
-in Test Events, and set `ACTION_SOURCE` to the one Meta accepts cleanly.
-`"other"` does not require a user agent.
+agent, so this Worker does not send one. The default is therefore `"other"`,
+which does not require a user agent. The comparison of `"website"` and
+`"other"` in Test Events happens after Jacob gives the go to deploy; set
+`ACTION_SOURCE` to whichever Meta accepts cleanly.
 
 ## ELVANTO_VERIFY flag
 

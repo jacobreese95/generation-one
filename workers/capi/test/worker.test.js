@@ -43,7 +43,8 @@ function env(overrides = {}) {
     META_PIXEL_ID: '877284301688229',
     META_API_VERSION: 'v27.0',
     GEN1_TICKET_TYPE_IDS: TICKET,
-    ACTION_SOURCE: 'website',
+    ACTION_SOURCE: 'other',
+    SEND_STATUSES: 'p,a',
     ELVANTO_VERIFY: 'false',
     META_CAPI_ACCESS_TOKEN: META_TOKEN,
     WEBHOOK_TOKEN: TOKEN,
@@ -267,7 +268,7 @@ describe('Meta Conversions API payload', () => {
     expect(ev.event_name).toBe('CompleteRegistration');
     expect(ev.event_id).toBe('elvanto-' + SUB_ID);
     expect(ev.event_time).toBeGreaterThanOrEqual(before);
-    expect(ev.action_source).toBe('website');
+    expect(ev.action_source).toBe('other');
     expect(ev.event_source_url).toBe('https://generationoneict.com/');
     expect(ev.user_data).toEqual({
       em: [sha('stewart@example.com')],
@@ -305,7 +306,12 @@ describe('Meta Conversions API payload', () => {
   });
 
   it('uses ACTION_SOURCE from vars', async () => {
-    await call({ e: env({ ACTION_SOURCE: 'other' }) });
+    await call({ e: env({ ACTION_SOURCE: 'website' }) });
+    expect(sentBody().data[0].action_source).toBe('website');
+  });
+
+  it('falls back to action_source "other" when ACTION_SOURCE is unset', async () => {
+    await call({ e: env({ ACTION_SOURCE: undefined }) });
     expect(sentBody().data[0].action_source).toBe('other');
   });
 
@@ -410,5 +416,70 @@ describe('ELVANTO_VERIFY', () => {
   it('does not send when person_id is missing', async () => {
     await call({ e: env({ ELVANTO_VERIFY: 'true', ELVANTO_API_KEY: 'ELVANTO_KEY' }), body: payload({}, { person_id: '' }) });
     expect(metaCalls()).toHaveLength(0);
+  });
+});
+
+describe('submission_status filter', () => {
+  it.each(['p', 'a', 'A'])('sends status %s', async (st) => {
+    const res = await call({ body: payload({}, { submission_status: st }) });
+    expect(res.status).toBe(200);
+    expect(metaCalls()).toHaveLength(1);
+  });
+
+  it('skips declined (d) and logs the status', async () => {
+    const res = await call({ body: payload({}, { submission_status: 'd' }) });
+    expect(res.status).toBe(200);
+    expect(metaCalls()).toHaveLength(0);
+    expect(allLogs()).toContain('status skipped: d');
+    expect(allLogs()).toContain('dropped_status');
+    expectNoPii();
+  });
+
+  it('skips a missing status', async () => {
+    await call({ body: payload({}, { submission_status: undefined }) });
+    expect(metaCalls()).toHaveLength(0);
+    expect(allLogs()).toContain('status skipped: (missing)');
+  });
+
+  it.each(['x', 'declined', ''])('skips unknown status %j', async (st) => {
+    await call({ body: payload({}, { submission_status: st }) });
+    expect(metaCalls()).toHaveLength(0);
+    expect(allLogs()).toContain('status skipped:');
+  });
+
+  it('defaults to p,a when SEND_STATUSES is unset', async () => {
+    await call({ e: env({ SEND_STATUSES: undefined }), body: payload({}, { submission_status: 'd' }) });
+    expect(metaCalls()).toHaveLength(0);
+    await call({ e: env({ SEND_STATUSES: undefined }), body: payload({}, { submission_status: 'p' }) });
+    expect(metaCalls()).toHaveLength(1);
+  });
+
+  it('SEND_STATUSES override: "p" skips approved', async () => {
+    await call({ e: env({ SEND_STATUSES: 'p' }), body: payload({}, { submission_status: 'a' }) });
+    expect(metaCalls()).toHaveLength(0);
+    expect(allLogs()).toContain('status skipped: a');
+    await call({ e: env({ SEND_STATUSES: 'p' }), body: payload({}, { submission_status: 'p' }) });
+    expect(metaCalls()).toHaveLength(1);
+  });
+
+  it('SEND_STATUSES override: "p,a,d" sends declined', async () => {
+    await call({ e: env({ SEND_STATUSES: ' p, A , d ' }), body: payload({}, { submission_status: 'd' }) });
+    expect(metaCalls()).toHaveLength(1);
+  });
+
+  it('status filter applies only after the ticket allowlist', async () => {
+    await call({ body: payload({}, { ticket_type_id: OTHER_TICKET, submission_status: 'd' }) });
+    expect(metaCalls()).toHaveLength(0);
+    expect(allLogs()).toContain('dropped_not_allowlisted');
+    expect(allLogs()).not.toContain('status skipped');
+  });
+
+  it('with several segments, sends the allowlisted one whose status qualifies', async () => {
+    const p = payload();
+    const declined = { ...p.submission_data[0], submission_status: 'd', email: { value: 'declined@example.com' } };
+    p.submission_data = [declined, p.submission_data[0]];
+    await call({ body: p });
+    expect(metaCalls()).toHaveLength(1);
+    expect(sentBody().data[0].user_data.em).toEqual([sha('stewart@example.com')]);
   });
 });

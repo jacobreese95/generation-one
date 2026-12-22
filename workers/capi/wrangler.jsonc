@@ -13,7 +13,8 @@
     "META_PIXEL_ID": "877284301688229",
     "META_API_VERSION": "v27.0",
     "GEN1_TICKET_TYPE_IDS": "",
-    "ACTION_SOURCE": "website",
-    "ELVANTO_VERIFY": "false"
+    "ACTION_SOURCE": "other",
+    "ELVANTO_VERIFY": "false",
+    "SEND_STATUSES": "p,a"
   }
 }

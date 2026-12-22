@@ -85,6 +85,13 @@ export function segmentsOf(submissionData) {
   return [];
 }
 
+export function parseList(v) {
+  return String(v || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+}
+
 export function parseAllowlist(v) {
   return String(v || '')
     .split(',')
@@ -124,7 +131,7 @@ export function buildEvent(submissionId, userData, env, now = Date.now()) {
     event_name: 'CompleteRegistration',
     event_time: Math.floor(now / 1000),
     event_id: 'elvanto-' + submissionId,
-    action_source: env.ACTION_SOURCE || 'website',
+    action_source: env.ACTION_SOURCE || 'other',
     event_source_url: EVENT_SOURCE_URL,
     user_data: userData,
   };
@@ -198,9 +205,9 @@ export async function processSubmission(body, env) {
   const ticketIds = segments
     .map((s) => str(s.ticket_type_id).trim())
     .filter(Boolean);
-  const match = segments.find((s) => allowlist.includes(str(s.ticket_type_id).trim().toLowerCase()));
+  const ticketMatches = segments.filter((s) => allowlist.includes(str(s.ticket_type_id).trim().toLowerCase()));
 
-  if (!match) {
+  if (!ticketMatches.length) {
     const ids = ticketIds.length ? ticketIds : ['(none)'];
     for (const id of ids) {
       // Ticket type ids are not personal data; logging them lets Jacob fill GEN1_TICKET_TYPE_IDS.
@@ -210,6 +217,24 @@ export async function processSubmission(body, env) {
       submission_id: submissionId,
       decision: allowlist.length ? 'dropped_not_allowlisted' : 'dropped_allowlist_empty',
     });
+    return;
+  }
+
+  // Status filter: only send registrations whose submission_status is listed in
+  // SEND_STATUSES (default "p,a" = pending, approved). Declined ("d"), missing and
+  // unknown values are skipped.
+  const sendStatuses = parseList(env.SEND_STATUSES);
+  const allowedStatuses = sendStatuses.length ? sendStatuses : parseList('p,a');
+  const statusOf = (seg) => str(fieldValue(seg.submission_status)).trim().toLowerCase();
+  const match = ticketMatches.find((s) => allowedStatuses.includes(statusOf(s)));
+
+  if (!match) {
+    for (const seg of ticketMatches) {
+      const v = statusOf(seg);
+      // Status codes are not personal data. Only short code-like values are echoed.
+      console.log(`status skipped: ${/^[a-z0-9_-]{1,16}$/.test(v) ? v : v ? '(unrecognized)' : '(missing)'}`);
+    }
+    log({ submission_id: submissionId, decision: 'dropped_status' });
     return;
   }
 
