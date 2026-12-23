@@ -23,3 +23,10 @@ build/
 # QA test output
 test-results/
 playwright-report/
+
+# Playwright visual regression output (diffs, traces); baselines live in tests/visual.spec.js-snapshots/
+test-results/
+playwright-report/
+
+# Local wrangler dev state
+.wrangler/

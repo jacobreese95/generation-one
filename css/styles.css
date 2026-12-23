@@ -2,6 +2,44 @@
    Generation One 2026 — styles.css
    ============================================================ */
 
+/* ── Self-hosted fonts (latin subset, SIL OFL 1.1, see fonts/LICENSE.txt) ── */
+/* Inter is a variable font: one file covers weights 400-700. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../fonts/inter-latin-var.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/poppins-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/poppins-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/poppins-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/poppins-500-italic.woff2') format('woff2');
+}
+
 /* ── Reset ──────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -107,7 +145,7 @@ a { color: inherit; text-decoration: none; }
   font-weight: 700;
   font-size: 13px;
   color: #fff;
-  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+  background: linear-gradient(135deg, var(--accent-cyan), #1E8FE0); /* ends lighter than --accent-blue so navy text stays >= 4.5:1 */
   padding: 9px 20px;
   border-radius: 999px;
   white-space: nowrap;
@@ -799,7 +837,7 @@ a { color: inherit; text-decoration: none; }
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  gap: 2rem 2.5rem;
+  gap: 2.5rem;
   flex-wrap: wrap;
   background: #7a8fac;
   padding: 2rem 1rem 2.4rem;
@@ -812,7 +850,8 @@ a { color: inherit; text-decoration: none; }
   color: #fff;
   text-decoration: none;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 15.2px;
+  line-height: 1.2;
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -841,13 +880,12 @@ a { color: inherit; text-decoration: none; }
   width: 80px;
   height: 80px;
 }
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .ministry-bar {
-    gap: 1.5rem 1rem;
     padding: 1.5rem .5rem 1.8rem;
   }
   .ministry-bar a {
-    font-size: .9rem;
+    font-size: 14px;
   }
   .ministry-bar .ministry-logo {
     width: 180px;
@@ -860,6 +898,12 @@ a { color: inherit; text-decoration: none; }
   .ministry-bar .ministry-logo img.ministry-logo-tba {
     width: 60px;
     height: 60px;
+  }
+}
+/* Bar gap tightens only at 760px and below (matches Main and App); 761-860px keeps the 2.5rem gap. */
+@media (max-width: 760px) {
+  .ministry-bar {
+    gap: 1.5rem 1rem;
   }
 }
 
@@ -1134,6 +1178,389 @@ html:not(.js) .video-facade { display: none; }
   .nav-wrap { padding-top: 14px; padding-bottom: 14px; }
 }
 
+/* ── Footer cross-links: Temple Baptist sites ────────────── */
+/* Text links inside the existing footer, in Gen One's look (navy, cyan, Poppins/Inter).
+   Generation One is the current page, so it is plain text with aria-current="page", not a link. */
+.footer-sites {
+  margin-top: 24px;
+  padding-top: 20px;
+  width: 100%;
+  max-width: 640px;
+  border-top: 1px solid rgba(30, 196, 232, 0.28);
+}
+.footer-sites-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  margin-bottom: 6px;
+}
+.footer-sites-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 8px;
+}
+.footer-sites-list li {
+  display: flex;
+  align-items: center;
+}
+.footer-sites-list li + li::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(30, 196, 232, 0.6);
+  margin-right: 8px;
+}
+.footer-sites-list a,
+.footer-sites-current {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 6px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.footer-sites-list a {
+  color: var(--cloud-white);
+  text-decoration: underline;
+  text-decoration-color: rgba(30, 196, 232, 0.7);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  border-radius: 6px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+.footer-sites-list a:hover {
+  color: var(--accent-cyan);
+  text-decoration-color: var(--accent-cyan);
+}
+.footer-sites-list a:focus-visible {
+  outline: 3px solid var(--accent-cyan);
+  outline-offset: 2px;
+  color: var(--accent-cyan);
+}
+.footer-sites-current {
+  color: rgba(244, 246, 250, 0.72);
+  font-weight: 600;
+}
+@media (max-width: 860px) {
+  .footer-sites-label { font-size: 13px; }
+  .footer-sites-list { flex-direction: column; gap: 0; }
+  .footer-sites-list li + li::before { display: none; }
+  .footer-sites-list a,
+  .footer-sites-current { font-size: 16px; min-height: 48px; padding: 8px 12px; }
+}
+
+/* ── Polish 1 (fix/polish-1) ──────────────────────────────── */
+/* Keyboard focus: the hero/final buttons had only the browser default outline */
+.btn-primary:focus-visible,
+.btn-ghost:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+}
+.btn-primary:focus-visible { outline-color: var(--cloud-white); }
+
+/* Countdown labels: rgba(244,246,250,.45) was about 4.2:1 on the countdown tiles; .5 is about 4.8:1 */
+.cd-label { color: rgba(244, 246, 250, 0.5); }
+
+/* Mobile header logo link: taller tap area (at least 44px) without moving the logo or changing the header height */
+@media (max-width: 860px) {
+  .brand {
+    align-self: stretch;
+    padding-inline: 6px;
+    margin-inline: -6px;
+  }
+}
+@media (min-width: 861px) {
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Respect reduced motion for hover/transition effects too */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .btn-primary:hover,
+  .nav-cta:hover,
+  .expect-card:hover { transform: none; }
+}
+
+/* ── Polish 2 (fix/polish-2) ──────────────────────────────── */
+/* Register buttons: navy #0D1B40 text on the cyan gradient (about 8:1) instead of white (about 1.7-2.1:1) */
+.nav-cta,
+.btn-primary { color: var(--ink-navy); }
+/* Focus ring sits 3px outside the button on the dark header/hero background.
+   White stays visible there; on the cyan header button a cyan ring would blend into the button edge. */
+.btn-primary:focus-visible { outline-color: var(--cloud-white); }
+
+/* "fan favorite" tag: #2B6FD4 on its tint was about 4.05:1; --slate-mid #1A3468 is about 10:1. Slightly larger text. */
+.disc-tag { color: var(--slate-mid); font-size: 11.5px; }
+
+/* Gen One themed ministry bar (Jacob, Dec 22, 2026): replaces the shared #7a8fac background for Gen One only.
+   Bar is navy #0D1B40, one step lighter than the deep navy #070E28 footer above it (1.13:1), so a 2px cyan
+   #1EC4E8 top rule separates them. Labels white (16.83:1). Hover underline and focus ring cyan #1EC4E8 (8.11:1).
+   White logo silhouettes on navy: 16.83:1. Sizes, weight, case, spacing, boxes and breakpoints are unchanged. */
+.ministry-bar {
+  background: var(--ink-navy);
+  border-top: 2px solid var(--accent-cyan);
+}
+.ministry-bar a { color: #fff; }
+/* Shared navy bar-label style: hovering a bar link underlines its label. */
+.ministry-bar a:hover{text-decoration:underline;text-decoration-color:var(--accent-cyan);text-underline-offset:3px;text-decoration-thickness:2px}
+/* Keyboard focus on bar links: cyan ring, 8.11:1 against the navy bar */
+.ministry-bar a:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Mobile section rhythm (860px and below): gaps between sections were 128 / 112 / 136px; now all 128px.
+   schedule top 48 -> 64, final CTA top 72 -> 64. Desktop unchanged. */
+@media (max-width: 860px) {
+  .section-light#schedule { padding-top: 64px; }
+  .final-cta { padding-top: 64px; }
+}
+
+/* Meta Pixel no-JS fallback image (was an inline style, which a CSP without 'unsafe-inline' would block) */
+.pixel-noscript { display: none; }
+
+/* ── Print (fix/print-robots) ─────────────────────────────
+   Browsers drop background colours and images when printing unless "Background graphics" is on,
+   so the dark sections printed as near-white text on white paper. Print in dark ink on white instead:
+   backgrounds off, light text recoloured navy/ink, white logo silhouettes shown in their own colours.
+   Screen styles are untouched: everything here is inside @media print. */
+@media print {
+  @page { margin: 14mm; }
+
+  html, body { background: #fff !important; color: var(--ink-text) !important; }
+
+  /* Decorative layers and controls that do nothing on paper */
+  .skip-link,
+  .hero-bg,
+  .final-bg,
+  .nav-toggle,
+  .wave-divider,
+  .pixel-noscript { display: none !important; }
+
+  /* Header: colour logo, dark links, static instead of sticky */
+  .site-nav {
+    position: static !important;
+    background: none !important;
+    border-bottom: 1px solid rgba(13, 27, 64, 0.25) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .brand-logo { filter: none !important; height: 56px; }
+  .nav-links a,
+  .js .nav-links a { color: var(--ink-navy) !important; background: none !important; }
+
+  /* Dark sections: hero, stories, final CTA, footer */
+  .hero,
+  .hero-video,
+  .hero-quote-wrap,
+  .section-dark,
+  .final-cta,
+  .site-footer { background: #fff !important; color: var(--ink-text) !important; }
+
+  .headline,
+  .section-dark .section-title,
+  .final-title,
+  .footer-brand { color: var(--ink-navy) !important; }
+
+  .eyebrow,
+  .hero-sub,
+  .hero-quote,
+  .section-dark .section-sub,
+  .quote,
+  .final-sub,
+  .t-name,
+  .footer-address,
+  .footer-sites-current { color: var(--ink-text) !important; }
+
+  .section-dark .section-label,
+  .footer-brand span,
+  .footer-sites-label,
+  .cd-num { color: var(--accent-blue) !important; }
+
+  /* Gradient text is transparent with a clipped background; print it as solid navy */
+  .headline em,
+  .hero-quote strong {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    color: var(--ink-navy) !important;
+    -webkit-text-fill-color: var(--ink-navy) !important;
+  }
+
+  .eyebrow-sep { background: rgba(13, 27, 64, 0.35) !important; }
+  .btn-ghost { color: var(--ink-navy) !important; border-color: rgba(13, 27, 64, 0.45) !important; background: none !important; }
+  .video-frame { background: none !important; border-color: rgba(13, 27, 64, 0.2) !important; box-shadow: none !important; }
+
+  .t-card,
+  .cd-unit { background: #fff !important; border-color: rgba(13, 27, 64, 0.2) !important; box-shadow: none !important; }
+  .cd-sep { color: rgba(13, 27, 64, 0.35) !important; }
+  .cd-label { color: var(--ink-muted) !important; }
+
+  .site-footer { border-top: 1px solid rgba(13, 27, 64, 0.25) !important; }
+  .footer-sites { border-top-color: rgba(13, 27, 64, 0.25) !important; }
+  .footer-sites-list a { color: var(--ink-navy) !important; }
+
+  /* Ministry bar: white silhouettes would vanish on paper, so print the logos in their own colours */
+  .ministry-bar { background: #fff !important; border-top: 2px solid var(--accent-cyan) !important; }
+  .ministry-bar a { color: var(--ink-navy) !important; }
+  /* The Church wordmark and Academy eagle files are white artwork; only the Gen One logo is coloured.
+     Turn every bar logo into a black silhouette so it shows on white paper. */
+  .ministry-bar .ministry-logo img { filter: brightness(0) !important; opacity: 0.88; }
+
+  /* Show every section even if its scroll reveal has not run, and keep cards and rows whole */
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .expect-card,
+  .t-card,
+  .schedule-row,
+  .logistics-card,
+  .countdown,
+  .video-frame,
+  figure,
+  blockquote { break-inside: avoid; page-break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+  .expect-card,
+  .logistics-card { box-shadow: none !important; }
+}
+
+/* ── Accessibility parity with TBC-APP PR #71 (Dec 23, 2026) ───────────────
+   Visible text at least 16px, tap targets at least 44x44px, WCAG AA contrast
+   including text over gradients. Appended last so it wins over earlier rules. */
+
+/* (a) Text size */
+.nav-links a,
+.nav-cta,
+.eyebrow,
+.btn-primary,
+.btn-ghost,
+.section-label,
+.section-sub,
+.t-name,
+.day-abbr,
+.day-date,
+.schedule-detail h3,
+.schedule-detail p,
+.disc-tag,
+.logistics-card .small,
+.cd-label,
+.footer-address,
+.footer-sites-label,
+.footer-sites-list a,
+.footer-sites-current,
+.ministry-bar a { font-size: 16px; }
+
+@media (max-width: 860px) {
+  .eyebrow,
+  .section-label,
+  .day-abbr,
+  .logistics-card .small,
+  .cd-label,
+  .t-name,
+  .footer-sites-label,
+  .ministry-bar a { font-size: 16px; }
+}
+@media (max-width: 600px) {
+  .eyebrow { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  .nav-cta { font-size: 16px; }
+}
+
+/* (b) Tap targets */
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.brand {
+  min-height: 44px;
+}
+
+/* (e) Contrast */
+/* Countdown labels: .5 white was about 4.0-4.5:1 over the tile on the glow; .62 is at least 5:1 */
+.cd-label { color: rgba(244, 246, 250, 0.62); }
+/* "In Their Words": cyan #1EC4E8 was about 4.3-4.5:1 on the lighter top of the dark-section gradient; #60D8F2 is lighter */
+.section-dark .section-label { color: #60D8F2; }
+/* Stories sub-line: .62 white dropped to about 4.35:1 on the lighter part of the gradient; .72 keeps it above 4.5:1 */
+.section-dark .section-sub { color: rgba(244, 246, 250, 0.72); }
+/* Gradient text: the blue end #2B6FD4 was about 2.7:1 on the hero glow. End on #1E8FE0 instead (about 4.6:1 there). */
+.headline em {
+  background-image: linear-gradient(92deg, var(--accent-cyan) 0%, #1E8FE0 100%);
+}
+.hero-quote strong {
+  background-image: linear-gradient(90deg, var(--accent-cyan), #1E8FE0);
+}
+
+/* ── Windows High Contrast / forced colors (fix/forced-colors) ───────────
+   In forced-colors mode the browser replaces colours with the user's palette and drops
+   background images, but CSS filters still apply. The header logo and ministry bar logos are
+   white because of filter: brightness(0) invert(1), so they disappeared on the forced white
+   background, and so did the menu icon, whose bars are drawn with a white background.
+   Buttons drawn only with a gradient lost their shape. Normal colours are untouched:
+   everything here is inside @media (forced-colors: active). */
+@media (forced-colors: active) {
+  /* Logos: dark silhouette in the user's text colour instead of white */
+  .brand-logo,
+  .ministry-bar .ministry-logo img {
+    filter: none;
+    forced-color-adjust: none;
+  }
+  .brand-logo { filter: brightness(0); }
+  .ministry-bar .ministry-logo img { filter: brightness(0); }
+  /* Dark high-contrast themes: light silhouette instead */
+  @media (prefers-color-scheme: dark) {
+    .brand-logo,
+    .ministry-bar .ministry-logo img { filter: brightness(0) invert(1); }
+  }
+
+  /* Menu icon bars */
+  .nav-toggle-bars,
+  .nav-toggle-bars::before,
+  .nav-toggle-bars::after { background: CanvasText; }
+  .nav-open .nav-toggle-bars { background: transparent; }
+  .nav-toggle { border-color: ButtonText; }
+
+  /* Buttons that rely on a gradient or faint border keep a visible outline */
+  .btn-primary,
+  .nav-cta,
+  .btn-ghost {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+
+  /* Cards, tiles and tags drawn with faint translucent borders */
+  .expect-card,
+  .t-card,
+  .logistics-card,
+  .cd-unit,
+  .video-frame { border: 1px solid CanvasText; }
+
+  .site-nav,
+  .js .nav-open .nav-links { border-bottom: 1px solid CanvasText; }
+  .ministry-bar { border-top: 2px solid CanvasText; }
+}
+
 /* ── After-event state ─────────────────────────────────────
    js/main.js adds .event-over to <html> once the event end time has passed
    (or with ?event_state=over). It hides the countdown and every Register
@@ -1161,10 +1588,16 @@ html.event-over .event-over-notice {
 }
 .event-over-contact {
   margin-top: 8px;
-  font-size: 15px;
+  font-size: 16px; /* a11y: 16px minimum text */
   color: rgba(244, 246, 250, 0.7);
 }
 .event-over-contact a {
+  /* a11y: 44px minimum tap target for the phone link */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  margin: 0 -4px;
   color: var(--accent-cyan);
   text-decoration: underline;
   text-underline-offset: 2px;

@@ -88,3 +88,34 @@ The status check name GitHub shows is **`test`** (workflow "Tests").
 - `index.html:36`: `<img>` (Meta Pixel `<noscript>` fallback) is inside `<head>` (element-permitted-content).
 - `index.html:300`: `aria-label` on a `<div>` with no role (aria-label-misuse).
 - warning only: `index.html:108`: deprecated `frameborder` on the YouTube `<iframe>`.
+
+## Visual regression baseline (test/visual-baseline)
+
+`tests/visual.spec.js` compares screenshots of the home page and the 404 page with committed baselines in
+`tests/visual.spec.js-snapshots/`. It runs as part of `npm test` and in the Tests CI workflow.
+
+- Pages: home (`/`) and 404 (`/404.html`, served by the test static server).
+- Widths: 1280x900 and 390x844.
+- Modes: normal colours, and forced-colors (Windows High Contrast) with the light theme.
+- Each test captures the top of the page, plus the bottom when the page scrolls. There are 16 baselines.
+- Why viewport shots: Chromium drops forced-colors rendering in full-page captures.
+- Stability:
+  - the clock is fixed at 2026-09-01 12:00 CT, so the countdown shows fixed numbers
+  - `reducedMotion: "reduce"` and `animations: "disabled"`
+  - third-party requests (Meta Pixel) are answered locally
+  - any `iframe` is masked
+  - `deviceScaleFactor: 1`
+  - `maxDiffPixelRatio: 0.001`
+  - Chromium is launched with `--disable-lcd-text` (grayscale text antialiasing). Without it, CI drew coloured
+    subpixel fringes on text in forced-colors mode that this machine did not, and those baselines failed in CI.
+- Playwright runs with 1 worker, locally and in CI.
+
+The baselines are Linux screenshots (`-linux.png`) from Playwright 1.66.1 Chromium. CI runs on ubuntu-latest with the same Playwright version.
+
+When a visual change is intended, update the baselines on Linux and commit them:
+
+```bash
+npx playwright test visual --update-snapshots --workers=1
+```
+
+Review the changed PNGs before committing. On failure, the expected, actual and diff images are written to `test-results/`.

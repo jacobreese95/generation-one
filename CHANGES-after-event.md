@@ -50,3 +50,18 @@ The phone number is the one already in the footer; the contact line links it as 
   - JS off: countdown, 3 Register links, final title, final sub and Save to Calendar all shown, no notice.
   - No horizontal scroll and no page errors.
 - Pixel: clicking each of the 3 Register buttons in the live state still calls `fbq('track', 'Lead', {content_name: 'Gen1 Registration Click'})`.
+
+## Update: merged origin/main 63af4e0 (Dec 23, 2026)
+
+- Merged `origin/main` 63af4e0 into this branch with a merge commit (no rebase).
+- One conflict, in `css/styles.css`: main added the footer cross-links and later polish, a11y, print and
+  forced-colors blocks where this branch had its after-event block. Resolved by keeping all of main's CSS and
+  putting this branch's after-event rules after it. `index.html` and `js/main.js` merged automatically.
+- a11y fixes to the notice, which only shows in the after-event state:
+  - the contact line was 15px; now 16px
+  - the phone link's tap area was 19px tall; now 44px (`inline-flex`, `min-height: 44px`)
+  - contrast was already AA: headline 15.9:1, contact line 8.3:1, phone link 8.3:1
+  - no inline styles or scripts
+- The placeholder wording is unchanged: "Generation One 2026 has wrapped. Thanks to everyone who came! Questions? Call Temple Baptist Church at (316) 348-0260."
+- The after-event smoke test runs on this branch (the notice exists, so it is no longer skipped): 16 Playwright tests pass, 0 skipped.
+- Visual baselines unchanged: the visual tests load the page with the clock fixed at Sept 1, 2026 (live state), which looks the same as main.

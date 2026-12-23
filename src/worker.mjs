@@ -1,0 +1,73 @@
+// Generation One edge Worker: redirect plain HTTP -> HTTPS (301) and serve static assets.
+// Static assets live in the repo root (excluding src/ and build files via .assetsignore).
+
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+function parseCfVisitorScheme(header) {
+  if (!header) return null;
+  try {
+    const parsed = JSON.parse(header);
+    return typeof parsed?.scheme === 'string' ? parsed.scheme.toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function isPlainHttp(request) {
+  const url = new URL(request.url);
+  const cfScheme = parseCfVisitorScheme(request.headers.get('cf-visitor'));
+  const xfp = (request.headers.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase();
+
+  if (LOOPBACK_HOSTS.has(url.hostname)) {
+    // Allow plain HTTP on loopback during local dev unless the caller explicitly simulates HTTP via headers.
+    return cfScheme === 'http' || xfp === 'http';
+  }
+
+  if (url.protocol === 'http:') return true;
+  if (cfScheme !== null) return cfScheme === 'http';
+  return xfp === 'http';
+}
+
+// Security headers for the redirects this Worker generates itself. _headers rules are applied by
+// static assets, so responses the Worker builds never get them. Values match the /* rule in _headers.
+const REDIRECT_SECURITY_HEADERS = {
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' https://connect.facebook.net; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.facebook.com; connect-src 'self' https://www.facebook.com https://connect.facebook.net; manifest-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'X-Frame-Options': 'DENY',
+  'Strict-Transport-Security': 'max-age=31536000',
+};
+
+function redirect(location, status) {
+  return new Response(null, { status, headers: { Location: location, ...REDIRECT_SECURITY_HEADERS } });
+}
+
+export default {
+  async fetch(request, env) {
+    if (isPlainHttp(request)) {
+      const target = new URL(request.url);
+      target.protocol = 'https:';
+      return redirect(target.toString(), 301);
+    }
+
+    // /index.html and /index are the home page under other names. Static assets answers them with a
+    // temporary 307 to /, which tells search engines the move may be undone. Answer with a permanent
+    // 301 instead, keeping the query string. Plain HTTP is already handled above with one 301 to https.
+    const url = new URL(request.url);
+    if ((request.method === 'GET' || request.method === 'HEAD') && (url.pathname === '/index.html' || url.pathname === '/index')) {
+      return redirect(new URL('/' + url.search, url).toString(), 301);
+    }
+
+    const response = await env.ASSETS.fetch(request);
+    if (response.status === 404) {
+      // Missing paths under /img/, /css/, /js/ and /fonts/ match those folders' _headers rules,
+      // so their 404 (the branded 404 page) was cached for an hour. Other 404s are not cached.
+      // Serve every 404 with the same no-cache policy; 200 responses keep their headers.
+      const headers = new Headers(response.headers);
+      headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+    }
+    return response;
+  },
+};
