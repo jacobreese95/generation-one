@@ -36,6 +36,14 @@ export default {
       return Response.redirect(target.toString(), 301);
     }
 
+    // /index.html and /index are the home page under other names. Static assets answers them with a
+    // temporary 307 to /, which tells search engines the move may be undone. Answer with a permanent
+    // 301 instead, keeping the query string. Plain HTTP is already handled above with one 301 to https.
+    const url = new URL(request.url);
+    if ((request.method === 'GET' || request.method === 'HEAD') && (url.pathname === '/index.html' || url.pathname === '/index')) {
+      return Response.redirect(new URL('/' + url.search, url).toString(), 301);
+    }
+
     const response = await env.ASSETS.fetch(request);
     if (response.status === 404) {
       // Missing paths under /img/, /css/, /js/ and /fonts/ match those folders' _headers rules,
