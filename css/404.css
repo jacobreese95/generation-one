@@ -1,0 +1,53 @@
+/* Branded 404 page (404.html). Uses the shared palette and fonts from styles.css. */
+.not-found-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--ink-navy-deep);
+}
+.not-found {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 96px 0;
+  text-align: center;
+  color: var(--cloud-white);
+  background: radial-gradient(900px 520px at 50% 30%, #13275A 0%, #0D1B40 55%, #070E28 100%);
+}
+.not-found-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.not-found-code {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 96px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--accent-cyan);
+  margin-bottom: 12px;
+}
+.not-found-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 48px;
+  line-height: 1.15;
+  color: var(--cloud-white);
+  margin-bottom: 16px;
+}
+.not-found-text {
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.6;
+  color: rgba(244, 246, 250, 0.78);
+  max-width: 520px;
+  margin-bottom: 32px;
+}
+@media (max-width: 860px) {
+  .not-found { padding: 64px 0; }
+  .not-found-code { font-size: 72px; }
+  .not-found-title { font-size: 36px; }
+  .not-found-text { font-size: 16px; }
+}
