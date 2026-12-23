@@ -1441,3 +1441,71 @@ html:not(.js) .video-facade { display: none; }
   .expect-card,
   .logistics-card { box-shadow: none !important; }
 }
+
+/* ── Accessibility parity with TBC-APP PR #71 (Dec 23, 2026) ───────────────
+   Visible text at least 16px, tap targets at least 44x44px, WCAG AA contrast
+   including text over gradients. Appended last so it wins over earlier rules. */
+
+/* (a) Text size */
+.nav-links a,
+.nav-cta,
+.eyebrow,
+.btn-primary,
+.btn-ghost,
+.section-label,
+.section-sub,
+.t-name,
+.day-abbr,
+.day-date,
+.schedule-detail h3,
+.schedule-detail p,
+.disc-tag,
+.logistics-card .small,
+.cd-label,
+.footer-address,
+.footer-sites-label,
+.footer-sites-list a,
+.footer-sites-current,
+.ministry-bar a { font-size: 16px; }
+
+@media (max-width: 860px) {
+  .eyebrow,
+  .section-label,
+  .day-abbr,
+  .logistics-card .small,
+  .cd-label,
+  .t-name,
+  .footer-sites-label,
+  .ministry-bar a { font-size: 16px; }
+}
+@media (max-width: 600px) {
+  .eyebrow { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  .nav-cta { font-size: 16px; }
+}
+
+/* (b) Tap targets */
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.brand {
+  min-height: 44px;
+}
+
+/* (e) Contrast */
+/* Countdown labels: .5 white was about 4.0-4.5:1 over the tile on the glow; .62 is at least 5:1 */
+.cd-label { color: rgba(244, 246, 250, 0.62); }
+/* "In Their Words": cyan #1EC4E8 was about 4.3-4.5:1 on the lighter top of the dark-section gradient; #60D8F2 is lighter */
+.section-dark .section-label { color: #60D8F2; }
+/* Stories sub-line: .62 white dropped to about 4.35:1 on the lighter part of the gradient; .72 keeps it above 4.5:1 */
+.section-dark .section-sub { color: rgba(244, 246, 250, 0.72); }
+/* Gradient text: the blue end #2B6FD4 was about 2.7:1 on the hero glow. End on #1E8FE0 instead (about 4.6:1 there). */
+.headline em {
+  background-image: linear-gradient(92deg, var(--accent-cyan) 0%, #1E8FE0 100%);
+}
+.hero-quote strong {
+  background-image: linear-gradient(90deg, var(--accent-cyan), #1E8FE0);
+}
