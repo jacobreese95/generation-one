@@ -22,12 +22,15 @@ module.exports = defineConfig({
   testDir: "./tests",
   timeout: 60_000,
   fullyParallel: true,
-  workers: process.env.CI ? 2 : undefined,
+  workers: 1,
   retries: 0,
   reporter: process.env.CI ? [["list"], ["github"]] : [["list"]],
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     browserName: "chromium",
+    // Grayscale text antialiasing everywhere. Without it, CI's Chromium drew coloured subpixel (LCD)
+    // fringes on text in forced-colors mode while this box drew grayscale text, so those baselines differed.
+    launchOptions: { args: ["--disable-lcd-text"] },
     serviceWorkers: "block",
   },
   webServer: {
