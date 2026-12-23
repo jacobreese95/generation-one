@@ -106,6 +106,8 @@ The status check name GitHub shows is **`test`** (workflow "Tests").
   - any `iframe` is masked
   - `deviceScaleFactor: 1`
   - `maxDiffPixelRatio: 0.001`
+  - Chromium is launched with `--disable-lcd-text` (grayscale text antialiasing). Without it, CI drew coloured
+    subpixel fringes on text in forced-colors mode that this machine did not, and those baselines failed in CI.
 - Playwright runs with 1 worker, locally and in CI.
 
 The baselines are Linux screenshots (`-linux.png`) from Playwright 1.66.1 Chromium. CI runs on ubuntu-latest with the same Playwright version.
