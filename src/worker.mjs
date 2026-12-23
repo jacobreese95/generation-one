@@ -68,6 +68,14 @@ export default {
       headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
       return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
     }
+    if (response.status === 405 && !response.headers.has('Allow')) {
+      // Static assets answers methods other than GET and HEAD (POST, PUT, DELETE, OPTIONS, ...) with
+      // 405 but no Allow header. RFC 9110 section 15.5.6 says a 405 response MUST include Allow
+      // listing the supported methods. The site is read-only, so that is GET and HEAD.
+      const headers = new Headers(response.headers);
+      headers.set('Allow', 'GET, HEAD');
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+    }
     return response;
   },
 };
