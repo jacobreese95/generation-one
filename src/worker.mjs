@@ -36,6 +36,15 @@ export default {
       return Response.redirect(target.toString(), 301);
     }
 
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    if (response.status === 404) {
+      // Missing paths under /img/, /css/, /js/ and /fonts/ match those folders' _headers rules,
+      // so their 404 (the branded 404 page) was cached for an hour. Other 404s are not cached.
+      // Serve every 404 with the same no-cache policy; 200 responses keep their headers.
+      const headers = new Headers(response.headers);
+      headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
+      return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+    }
+    return response;
   },
 };
