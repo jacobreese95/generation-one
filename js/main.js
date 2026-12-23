@@ -83,7 +83,8 @@
   if (btn) {
     btn.addEventListener('click', function (e) {
       e.preventDefault();
-      frame.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      frame.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
       play();
     });
   }
