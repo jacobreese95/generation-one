@@ -1335,3 +1335,6 @@ html:not(.js) .video-facade { display: none; }
   .section-light#schedule { padding-top: 64px; }
   .final-cta { padding-top: 64px; }
 }
+
+/* Meta Pixel no-JS fallback image (was an inline style, which a CSP without 'unsafe-inline' would block) */
+.pixel-noscript { display: none; }
