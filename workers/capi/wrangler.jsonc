@@ -1,6 +1,6 @@
 // Standalone Worker "gen-one-capi": Elvanto registration webhook -> Meta Conversions API.
 // Separate from the static site Worker "generation-one" configured in the repo root.
-// Secrets (never committed): META_CAPI_ACCESS_TOKEN, WEBHOOK_TOKEN, optional ELVANTO_API_KEY.
+// Secrets (never committed): META_CAPI_ACCESS_TOKEN, WEBHOOK_TOKEN, ELVANTO_WEBHOOK_SECRET (required), optional ELVANTO_API_KEY.
 // Optional var: META_TEST_EVENT_CODE (set only while testing; remove for go-live).
 {
   "$schema": "./node_modules/wrangler/config-schema.json",

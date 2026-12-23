@@ -3,6 +3,36 @@
 // Logs contain only submission_id, ticket_type_id, a decision, and Meta's HTTP status / fbtrace_id.
 
 const MAX_BODY_BYTES = 64 * 1024;
+
+// Per-isolate fixed-window burst limit (from the Security bot's proposal). Counts only
+// requests that passed both secret checks, so unauthenticated traffic cannot use it up.
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 60;
+let rateWindowStart = 0;
+let rateWindowCount = 0;
+
+export function resetRateLimitForTests() {
+  rateWindowStart = 0;
+  rateWindowCount = 0;
+}
+
+function checkRateLimit(nowMs) {
+  if (nowMs - rateWindowStart >= RATE_LIMIT_WINDOW_MS) {
+    rateWindowStart = nowMs;
+    rateWindowCount = 0;
+  }
+  rateWindowCount += 1;
+  return rateWindowCount <= RATE_LIMIT_MAX_REQUESTS;
+}
+
+// Shared secret from the X-Webhook-Secret header (manual curl tests only; Elvanto cannot
+// send custom headers) or the ?token= query parameter (what Elvanto uses). Header wins.
+function providedWebhookSecret(request, url) {
+  const header = request.headers.get('X-Webhook-Secret');
+  if (header) return header;
+  return url.searchParams.get('token') || '';
+}
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ROUTE_RE = /^\/elvanto\/([^/]+)\/?$/;
 const EVENT_SOURCE_URL = 'https://generationoneict.com/';
@@ -297,14 +327,17 @@ export default {
     try { given = decodeURIComponent(m[1]); } catch { return json({ error: 'not_found' }, 404); }
     if (!(await tokensMatch(given, expected))) return json({ error: 'not_found' }, 404);
 
-    // Optional second factor: only enforced when the ELVANTO_SHARED_SECRET secret is set.
-    // Elvanto webhooks cannot send custom headers, so the secret can also be put in the
-    // Payload URL as ?secret=<value>. If both are present, the header wins.
-    const shared = typeof env.ELVANTO_SHARED_SECRET === 'string' ? env.ELVANTO_SHARED_SECRET : '';
-    if (shared) {
-      const supplied = request.headers.get('X-Webhook-Secret') ?? url.searchParams.get('secret') ?? '';
-      if (!(await tokensMatch(supplied, shared))) return json({ error: 'unauthorized' }, 401);
+    // Required shared secret (Security bot proposal): fail closed with 503 when
+    // ELVANTO_WEBHOOK_SECRET is unset, and 401 when ?token= / X-Webhook-Secret is
+    // missing or wrong. Compared in constant time. Nothing is sent to Meta on failure.
+    const webhookSecret = typeof env.ELVANTO_WEBHOOK_SECRET === 'string' ? env.ELVANTO_WEBHOOK_SECRET : '';
+    if (!webhookSecret) return json({ error: 'not_configured' }, 503);
+    const suppliedSecret = providedWebhookSecret(request, url);
+    if (!suppliedSecret || !(await tokensMatch(suppliedSecret, webhookSecret))) {
+      return json({ error: 'unauthorized' }, 401);
     }
+
+    if (!checkRateLimit(Date.now())) return json({ error: 'rate_limited' }, 429);
 
     if (request.method !== 'POST') return json({ error: 'not_found' }, 404);
 

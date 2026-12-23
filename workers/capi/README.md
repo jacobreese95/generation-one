@@ -24,8 +24,10 @@ nothing in this folder is ever published as a site file.
 
 ## How a request flows
 
-1. Elvanto POSTs to `/elvanto/<WEBHOOK_TOKEN>`.
-2. The Worker checks the path token, the method, the body size (max 64 KB) and the payload shape.
+1. Elvanto POSTs to `/elvanto/<WEBHOOK_TOKEN>?token=<ELVANTO_WEBHOOK_SECRET>`.
+2. The Worker checks the path token, the required shared secret (`?token=` or the
+   `X-Webhook-Secret` header), the per-isolate rate limit, the method, the body
+   size (max 64 KB) and the payload shape.
 3. It answers Elvanto right away with `200 {"received":true}`.
 4. In the background (`ctx.waitUntil`) it checks the ticket-type allowlist, optionally verifies the person in Elvanto, and sends the event to Meta.
 
@@ -34,25 +36,41 @@ nothing in this folder is ever published as a site file.
 - **Elvanto webhooks cannot be signed.** Elvanto's webhook settings are only a
   Payload URL, the event types and an enable toggle. There is no secret or HMAC
   header. So the shared secret is the URL itself: only
-  `POST /elvanto/<WEBHOOK_TOKEN>` is accepted, and the token is compared in
+  `POST /elvanto/<WEBHOOK_TOKEN>` (plus the required `?token=` secret below) is
+  accepted, and the token is compared in
   constant time (SHA-256 of both values, then a byte-by-byte compare).
 - A wrong token, a wrong method, or any other path gets `404`. If the
   `WEBHOOK_TOKEN` secret is not set, the Worker refuses with `503`.
 - Treat the full webhook URL as a password. Anyone who has it can post to it.
   If it leaks, generate a new token, update the secret, and update the URL in Elvanto.
-- **Optional shared secret (`ELVANTO_SHARED_SECRET`).** Off when the secret is
-  unset or empty, and behaviour is then exactly as above. When it is set, a
-  request that passed the path-token check must also carry the same value in the
-  `X-Webhook-Secret` header or the `?secret=` query parameter, compared in
-  constant time. Otherwise the Worker returns `401 {"error":"unauthorized"}`
-  and sends nothing to Meta. If both are present, the header is used. The path
-  token is still required, so a wrong path token still gets `404`.
-  Elvanto webhooks can only set a Payload URL, not custom headers, so for
-  Elvanto use the query form:
-  `https://gen-one-capi.jacobreese95.workers.dev/elvanto/<WEBHOOK_TOKEN>?secret=<ELVANTO_SHARED_SECRET>`.
-  Set it with `npx wrangler secret put ELVANTO_SHARED_SECRET`. Note that query
-  strings can end up in request logs, so this is a second factor on top of the
-  path token, not a replacement for it. To turn it off, delete the secret.
+- **Required shared secret (`ELVANTO_WEBHOOK_SECRET`).** Reconciled from the
+  Security bot's proposal (`security/elvanto-webhook-auth` at `83c7072`) and the
+  earlier optional `ELVANTO_SHARED_SECRET` check on this branch. There is now one
+  secret check:
+  - Name: `ELVANTO_WEBHOOK_SECRET` (Security's name). `ELVANTO_SHARED_SECRET` is
+    no longer read.
+  - Where it is read: the `X-Webhook-Secret` header if present (manual curl tests
+    only), otherwise the `?token=` query parameter. Elvanto webhooks cannot send
+    custom headers, so Elvanto uses the query form. The earlier `?secret=`
+    parameter is not accepted.
+  - If the secret is unset or empty, the Worker **fails closed** with
+    `503 {"error":"not_configured"}` (Security's behaviour), so it never accepts
+    unauthenticated posts by accident.
+  - If the secret is missing or wrong, the Worker returns
+    `401 {"error":"unauthorized"}` and sends nothing to Meta. The comparison is
+    constant time (SHA-256 of both values, then a byte-by-byte compare).
+  - The path token is still required and is checked first: a wrong path token
+    gets `404` whatever the shared secret is. A request must pass both.
+  - **Rate limit** (from Security's proposal): at most 60 authenticated requests
+    per 60 seconds per Worker isolate; further ones get `429`. Requests that fail
+    either secret check are not counted, so strangers cannot use up the limit.
+    It is a burst guard, not a global limit.
+  Elvanto Payload URL:
+  `https://gen-one-capi.jacobreese95.workers.dev/elvanto/<WEBHOOK_TOKEN>?token=<ELVANTO_WEBHOOK_SECRET>`.
+  Set it with `npx wrangler secret put ELVANTO_WEBHOOK_SECRET`. Query strings
+  can end up in request logs, which is one reason the path token is kept too.
+  Note: Security's proposal answered non-POST requests with `405`; this Worker
+  keeps its existing `404` for non-POST requests so the endpoint stays hidden.
 - Only `form:submission:create` is processed. Other event types get `200` and are ignored.
 - `submission_id` must be a UUID.
 - **Ticket-type allowlist:** Elvanto's payload does not say which form was
@@ -139,6 +157,7 @@ Secrets (never stored in the repo):
 |---|---|---|
 | `META_CAPI_ACCESS_TOKEN` | yes | Lets the Worker send events to the pixel |
 | `WEBHOOK_TOKEN` | yes | The secret path token in the webhook URL |
+| `ELVANTO_WEBHOOK_SECRET` | yes | The shared secret Elvanto sends as `?token=` (fail closed with `503` if unset) |
 | `ELVANTO_API_KEY` | only if `ELVANTO_VERIFY` is `true` | Elvanto API key for `people/getInfo` |
 
 ## Jacob's setup steps (only after your go)
@@ -165,6 +184,7 @@ npm install
 npx wrangler deploy
 npx wrangler secret put META_CAPI_ACCESS_TOKEN
 npx wrangler secret put WEBHOOK_TOKEN
+npx wrangler secret put ELVANTO_WEBHOOK_SECRET
 # only if turning on ELVANTO_VERIFY:
 # npx wrangler secret put ELVANTO_API_KEY
 ```
@@ -182,7 +202,7 @@ Deploying this Worker does not touch the site Worker or the generationoneict.com
 4. Send a synthetic payload with curl (no real person's data):
 
 ```bash
-curl -i -X POST "https://gen-one-capi.jacobreese95.workers.dev/elvanto/<WEBHOOK_TOKEN>" \
+curl -i -X POST "https://gen-one-capi.jacobreese95.workers.dev/elvanto/<WEBHOOK_TOKEN>?token=<ELVANTO_WEBHOOK_SECRET>" \
   -H "Content-Type: application/json" \
   -d '{
     "type": "form:submission:create",
@@ -205,7 +225,7 @@ server `CompleteRegistration`. A wrong token should return `404`.
 
 ### 5. Elvanto webhook
 In Elvanto: **Settings → Developers → Webhooks → Add**
-- Payload URL: `https://gen-one-capi.jacobreese95.workers.dev/elvanto/<WEBHOOK_TOKEN>`
+- Payload URL: `https://gen-one-capi.jacobreese95.workers.dev/elvanto/<WEBHOOK_TOKEN>?token=<ELVANTO_WEBHOOK_SECRET>`
 - Event: **Form submission created** (`form:submission:create`)
 - Enable it and save.
 

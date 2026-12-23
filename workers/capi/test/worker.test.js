@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createHash } from 'node:crypto';
-import worker, { normalizePhone, normalizeEmail, normalizeName, sha256hex } from '../src/index.js';
+import worker, { normalizePhone, normalizeEmail, normalizeName, sha256hex, resetRateLimitForTests } from '../src/index.js';
 
 const TOKEN = 'a'.repeat(64);
 const SUB_ID = '3f2b8c1e-6d4a-4f7b-9e21-0c5a7d8e9f10';
@@ -8,6 +8,8 @@ const PERSON_ID = 'b0b0d8d2-48dc-426e-aaba-774936274c99';
 const TICKET = '11111111-2222-4333-8444-555555555555';
 const OTHER_TICKET = '99999999-8888-4777-8666-555555555555';
 const META_TOKEN = 'META_SECRET_TOKEN_VALUE';
+// Required shared secret (Security bot design): sent as ?token= on every default request.
+const SHARED = 'shared-secret-value-0123456789';
 
 const PII = ['stewart@example.com', 'Stewart', 'Patterson', 'Stew', '3165550100', '3165550101', '316', '1990-01-02', 'Blue shirt', TOKEN, META_TOKEN];
 
@@ -48,6 +50,7 @@ function env(overrides = {}) {
     ELVANTO_VERIFY: 'false',
     META_CAPI_ACCESS_TOKEN: META_TOKEN,
     WEBHOOK_TOKEN: TOKEN,
+    ELVANTO_WEBHOOK_SECRET: SHARED,
     ...overrides,
   };
 }
@@ -64,7 +67,7 @@ function captureConsole() {
 
 async function call(opts = {}) {
   const {
-    path = `/elvanto/${TOKEN}`,
+    path = `/elvanto/${TOKEN}?token=${encodeURIComponent(SHARED)}`,
     method = 'POST',
     body = payload(),
     rawBody,
@@ -92,6 +95,7 @@ function expectNoPii(extra = []) {
 }
 
 beforeEach(() => {
+  resetRateLimitForTests();
   captureConsole();
   fetchMock = vi.fn(async (url) => {
     if (String(url).includes('graph.facebook.com')) {
@@ -184,7 +188,7 @@ describe('request validation', () => {
   it('rejects a streamed body over 64 KB without content-length', async () => {
     const big = new TextEncoder().encode('x'.repeat(70 * 1024));
     const stream = new ReadableStream({ start(c) { c.enqueue(big); c.close(); } });
-    const req = new Request(`https://gen-one-capi.example/elvanto/${TOKEN}`, { method: 'POST', body: stream, duplex: 'half' });
+    const req = new Request(`https://gen-one-capi.example/elvanto/${TOKEN}?token=${encodeURIComponent(SHARED)}`, { method: 'POST', body: stream, duplex: 'half' });
     const pending = [];
     const res = await worker.fetch(req, env(), { waitUntil: (p) => pending.push(p) });
     await Promise.all(pending);
@@ -484,73 +488,170 @@ describe('submission_status filter', () => {
   });
 });
 
-describe('optional ELVANTO_SHARED_SECRET', () => {
-  const SHARED = 'shared-secret-value-0123456789';
-  const withSecret = () => env({ ELVANTO_SHARED_SECRET: SHARED });
+describe('required ELVANTO_WEBHOOK_SECRET (reconciled with Security bot proposal)', () => {
+  const noQuery = `/elvanto/${TOKEN}`;
+  const q = (v) => `/elvanto/${TOKEN}?token=${encodeURIComponent(v)}`;
+  const hdr = (v) => ({ 'Content-Type': 'application/json', 'X-Webhook-Secret': v });
 
-  it('unset: unchanged behaviour, no header or query needed', async () => {
-    const res = await call();
-    expect(res.status).toBe(200);
-    expect(metaCalls()).toHaveLength(1);
+  it('unset: fails closed with 503 and sends nothing', async () => {
+    const res = await call({ e: env({ ELVANTO_WEBHOOK_SECRET: undefined }), path: q(SHARED) });
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: 'not_configured' });
+    expect(metaCalls()).toHaveLength(0);
   });
 
-  it('empty string counts as unset', async () => {
-    const res = await call({ e: env({ ELVANTO_SHARED_SECRET: '' }) });
-    expect(res.status).toBe(200);
-    expect(metaCalls()).toHaveLength(1);
+  it('empty string counts as unset (503)', async () => {
+    const res = await call({ e: env({ ELVANTO_WEBHOOK_SECRET: '' }) });
+    expect(res.status).toBe(503);
+    expect(metaCalls()).toHaveLength(0);
   });
 
-  it('unset: a stray ?secret= or header is ignored', async () => {
-    const res = await call({ path: `/elvanto/${TOKEN}?secret=whatever`, headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': 'whatever' } });
-    expect(res.status).toBe(200);
+  it('the old ELVANTO_SHARED_SECRET name is not read', async () => {
+    const res = await call({ e: env({ ELVANTO_WEBHOOK_SECRET: undefined, ELVANTO_SHARED_SECRET: SHARED }), path: `/elvanto/${TOKEN}?secret=${SHARED}` });
+    expect(res.status).toBe(503);
   });
 
-  it('set: matching X-Webhook-Secret header is accepted', async () => {
-    const res = await call({ e: withSecret(), headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': SHARED } });
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ received: true });
-    expect(metaCalls()).toHaveLength(1);
-  });
-
-  it('set: matching ?secret= query param is accepted', async () => {
-    const res = await call({ e: withSecret(), path: `/elvanto/${TOKEN}?secret=${encodeURIComponent(SHARED)}` });
-    expect(res.status).toBe(200);
-    expect(metaCalls()).toHaveLength(1);
-  });
-
-  it('set: missing secret returns 401 and sends nothing', async () => {
-    const res = await call({ e: withSecret() });
+  it('missing secret (no ?token=, no header) returns 401 and sends nothing', async () => {
+    const res = await call({ path: noQuery });
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ error: 'unauthorized' });
     expect(metaCalls()).toHaveLength(0);
   });
 
-  it('set: wrong header returns 401 and sends nothing', async () => {
-    const res = await call({ e: withSecret(), headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': SHARED + 'x' } });
+  it('the old ?secret= parameter is not accepted', async () => {
+    const res = await call({ path: `/elvanto/${TOKEN}?secret=${SHARED}` });
     expect(res.status).toBe(401);
     expect(metaCalls()).toHaveLength(0);
   });
 
-  it('set: wrong ?secret= returns 401 and sends nothing', async () => {
-    const res = await call({ e: withSecret(), path: `/elvanto/${TOKEN}?secret=nope` });
+  it('wrong ?token= returns 401 and sends nothing', async () => {
+    const res = await call({ path: q('nope') });
     expect(res.status).toBe(401);
     expect(metaCalls()).toHaveLength(0);
   });
 
-  it('set: a wrong header is not rescued by a correct ?secret=', async () => {
-    const res = await call({ e: withSecret(), path: `/elvanto/${TOKEN}?secret=${SHARED}`, headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': 'nope' } });
+  it('wrong header returns 401 and sends nothing', async () => {
+    const res = await call({ path: noQuery, headers: hdr(SHARED + 'x') });
+    expect(res.status).toBe(401);
+    expect(metaCalls()).toHaveLength(0);
+  });
+
+  it('a wrong header is not rescued by a correct ?token=', async () => {
+    const res = await call({ path: q(SHARED), headers: hdr('nope') });
     expect(res.status).toBe(401);
   });
 
-  it('set: the path token is still required (wrong path token stays 404)', async () => {
-    const res = await call({ e: withSecret(), path: `/elvanto/${'b'.repeat(64)}?secret=${SHARED}` });
+  it('a URL-encoded ?token= value is decoded and accepted', async () => {
+    const enc = 'sec ret/+&=?#';
+    const res = await call({ e: env({ ELVANTO_WEBHOOK_SECRET: enc }), path: q(enc) });
+    expect(res.status).toBe(200);
+    expect(metaCalls()).toHaveLength(1);
+  });
+
+  it('the path token is checked first: wrong path token stays 404 even with a missing secret', async () => {
+    const res = await call({ path: `/elvanto/${'b'.repeat(64)}` });
+    expect(res.status).toBe(404);
+  });
+
+  it('never logs the shared secret or the supplied value', async () => {
+    await call({ path: q('wrong-guess-abc') });
+    await call({ path: noQuery, headers: hdr(SHARED) });
+    await call({ e: env({ ELVANTO_WEBHOOK_SECRET: undefined }) });
+    expectNoPii([SHARED, 'wrong-guess-abc']);
+  });
+});
+
+describe('Security bot proposal tests, adapted to the gen-one-capi Worker', () => {
+  const noQuery = `/elvanto/${TOKEN}`;
+  const q = (v) => `/elvanto/${TOKEN}?token=${encodeURIComponent(v)}`;
+
+  it('rejects non-POST methods (404 on this Worker, which hides the endpoint) and never calls Meta', async () => {
+    const res = await call({ method: 'GET' });
     expect(res.status).toBe(404);
     expect(metaCalls()).toHaveLength(0);
   });
 
-  it('set: never logs the shared secret or the supplied value', async () => {
-    await call({ e: withSecret(), path: `/elvanto/${TOKEN}?secret=wrong-guess-abc` });
-    await call({ e: withSecret(), headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': SHARED } });
-    expectNoPii([SHARED, 'wrong-guess-abc']);
+  it('fails closed (503) when ELVANTO_WEBHOOK_SECRET is unset', async () => {
+    const res = await call({ e: env({ ELVANTO_WEBHOOK_SECRET: undefined }), path: noQuery });
+    expect(res.status).toBe(503);
+    expect(metaCalls()).toHaveLength(0);
+  });
+
+  it('rejects missing or wrong secret with 401 and never calls Meta CAPI', async () => {
+    expect((await call({ path: noQuery })).status).toBe(401);
+    expect((await call({ path: q('wrong-secret') })).status).toBe(401);
+    expect(metaCalls()).toHaveLength(0);
+  });
+
+  it('accepts valid ?token= query secret and forwards hashed user_data to Meta CAPI', async () => {
+    const res = await call({ path: q(SHARED) });
+    expect(res.status).toBe(200);
+    expect(metaCalls()).toHaveLength(1);
+    expect(metaCalls()[0][0]).toContain('graph.facebook.com/v27.0/877284301688229/events');
+    const sent = sentBody();
+    expect(sent.data[0].event_name).toBe('CompleteRegistration');
+    expect(sent.data[0].user_data.em[0]).toMatch(/^[0-9a-f]{64}$/);
+    expect(sent.data[0].user_data.ph[0]).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('accepts valid X-Webhook-Secret header', async () => {
+    const res = await call({ path: noQuery, headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': SHARED } });
+    expect(res.status).toBe(200);
+    expect(metaCalls()).toHaveLength(1);
+  });
+
+  it('ignores non-form:submission:create Elvanto events without calling Meta CAPI', async () => {
+    const res = await call({ body: { type: 'peopleflow:member:add', person_id: 'abc', step_id: 'def' } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ received: true, ignored: true });
+    expect(metaCalls()).toHaveLength(0);
+  });
+
+  it('returns 400 on invalid JSON and 413 on oversized payload', async () => {
+    expect((await call({ rawBody: '{not-json' })).status).toBe(400);
+    const big = JSON.stringify({ type: 'form:submission:create', pad: 'x'.repeat(70000) });
+    expect((await call({ rawBody: big })).status).toBe(413);
+    expect(metaCalls()).toHaveLength(0);
+  });
+
+  it('does not forward invalid email/phone values to Meta CAPI', async () => {
+    const body = payload({}, { email: { value: 'not-an-email' }, phone_number: { value: '123' }, mobile_number: undefined });
+    const res = await call({ body });
+    expect(res.status).toBe(200);
+    for (let k = 0; k < metaCalls().length; k++) {
+      const ud = sentBody(k).data[0].user_data;
+      expect(ud.em).toBeUndefined();
+      expect(ud.ph).toBeUndefined();
+    }
+  });
+
+  it('invalid email/phone and no other identifiers: nothing is forwarded', async () => {
+    const body = payload({}, { email: { value: 'not-an-email' }, phone_number: { value: '123' }, mobile_number: undefined,
+      first_name: undefined, preferred_name: undefined, last_name: undefined, person_id: undefined });
+    const res = await call({ body });
+    expect(res.status).toBe(200);
+    for (let k = 0; k < metaCalls().length; k++) {
+      const ud = sentBody(k).data[0].user_data;
+      expect(ud.em).toBeUndefined();
+      expect(ud.ph).toBeUndefined();
+      expect(ud.fn).toBeUndefined();
+      expect(ud.ln).toBeUndefined();
+      expect(ud.external_id).toBeUndefined();
+    }
+  });
+
+  it('enforces per-isolate burst rate limit with 429', async () => {
+    for (let i = 0; i < 60; i++) {
+      const r = await call({ body: { type: 'peopleflow:member:add' } });
+      expect(r.status).toBe(200);
+    }
+    const over = await call({ body: { type: 'peopleflow:member:add' } });
+    expect(over.status).toBe(429);
+    expect(metaCalls()).toHaveLength(0);
+  });
+
+  it('unauthenticated requests do not use up the rate limit', async () => {
+    for (let i = 0; i < 70; i++) expect((await call({ path: noQuery })).status).toBe(401);
+    expect((await call()).status).toBe(200);
   });
 });
