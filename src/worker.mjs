@@ -28,12 +28,27 @@ export function isPlainHttp(request) {
   return xfp === 'http';
 }
 
+// Security headers for the redirects this Worker generates itself. _headers rules are applied by
+// static assets, so responses the Worker builds never get them. Values match the /* rule in _headers.
+const REDIRECT_SECURITY_HEADERS = {
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' https://connect.facebook.net; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.facebook.com; connect-src 'self' https://www.facebook.com https://connect.facebook.net; manifest-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'X-Frame-Options': 'DENY',
+  'Strict-Transport-Security': 'max-age=31536000',
+};
+
+function redirect(location, status) {
+  return new Response(null, { status, headers: { Location: location, ...REDIRECT_SECURITY_HEADERS } });
+}
+
 export default {
   async fetch(request, env) {
     if (isPlainHttp(request)) {
       const target = new URL(request.url);
       target.protocol = 'https:';
-      return Response.redirect(target.toString(), 301);
+      return redirect(target.toString(), 301);
     }
 
     // /index.html and /index are the home page under other names. Static assets answers them with a
@@ -41,7 +56,7 @@ export default {
     // 301 instead, keeping the query string. Plain HTTP is already handled above with one 301 to https.
     const url = new URL(request.url);
     if ((request.method === 'GET' || request.method === 'HEAD') && (url.pathname === '/index.html' || url.pathname === '/index')) {
-      return Response.redirect(new URL('/' + url.search, url).toString(), 301);
+      return redirect(new URL('/' + url.search, url).toString(), 301);
     }
 
     const response = await env.ASSETS.fetch(request);
