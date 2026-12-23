@@ -287,3 +287,35 @@ describe('Worker-generated redirects carry the security headers from _headers', 
     assert.equal(await res.text(), 'page');
   });
 });
+
+describe('405 responses include an Allow header', () => {
+  const origin = 'https://generation-one.jacobreese95.workers.dev';
+  function assets405(extra = {}) {
+    return { ASSETS: { async fetch() { return new Response(null, { status: 405, headers: { 'X-From-Assets': '1', ...extra } }); } } };
+  }
+
+  for (const method of ['POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH']) {
+    it(`adds Allow: GET, HEAD to a 405 for ${method}`, async () => {
+      const res = await worker.fetch(new Request(origin + '/', { method }), assets405());
+      assert.equal(res.status, 405);
+      assert.equal(res.headers.get('allow'), 'GET, HEAD');
+      assert.equal(res.headers.get('x-from-assets'), '1');
+    });
+  }
+
+  it('keeps an Allow header that assets already set', async () => {
+    const res = await worker.fetch(new Request(origin + '/', { method: 'POST' }), assets405({ Allow: 'GET' }));
+    assert.equal(res.headers.get('allow'), 'GET');
+  });
+
+  it('does not add Allow to 200, 304 or 404 responses', async () => {
+    for (const status of [200, 304]) {
+      const res = await worker.fetch(new Request(origin + '/'), { ASSETS: { async fetch() { return new Response(status === 304 ? null : 'ok', { status }); } } });
+      assert.equal(res.headers.has('allow'), false, String(status));
+    }
+    const res404 = await worker.fetch(new Request(origin + '/nope'), { ASSETS: { async fetch() { return new Response('nf', { status: 404 }); } } });
+    assert.equal(res404.status, 404);
+    assert.equal(res404.headers.has('allow'), false);
+    assert.equal(res404.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
+  });
+});
