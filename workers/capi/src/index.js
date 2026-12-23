@@ -297,6 +297,15 @@ export default {
     try { given = decodeURIComponent(m[1]); } catch { return json({ error: 'not_found' }, 404); }
     if (!(await tokensMatch(given, expected))) return json({ error: 'not_found' }, 404);
 
+    // Optional second factor: only enforced when the ELVANTO_SHARED_SECRET secret is set.
+    // Elvanto webhooks cannot send custom headers, so the secret can also be put in the
+    // Payload URL as ?secret=<value>. If both are present, the header wins.
+    const shared = typeof env.ELVANTO_SHARED_SECRET === 'string' ? env.ELVANTO_SHARED_SECRET : '';
+    if (shared) {
+      const supplied = request.headers.get('X-Webhook-Secret') ?? url.searchParams.get('secret') ?? '';
+      if (!(await tokensMatch(supplied, shared))) return json({ error: 'unauthorized' }, 401);
+    }
+
     if (request.method !== 'POST') return json({ error: 'not_found' }, 404);
 
     const read = await readBodyCapped(request);

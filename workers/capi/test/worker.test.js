@@ -483,3 +483,74 @@ describe('submission_status filter', () => {
     expect(sentBody().data[0].user_data.em).toEqual([sha('stewart@example.com')]);
   });
 });
+
+describe('optional ELVANTO_SHARED_SECRET', () => {
+  const SHARED = 'shared-secret-value-0123456789';
+  const withSecret = () => env({ ELVANTO_SHARED_SECRET: SHARED });
+
+  it('unset: unchanged behaviour, no header or query needed', async () => {
+    const res = await call();
+    expect(res.status).toBe(200);
+    expect(metaCalls()).toHaveLength(1);
+  });
+
+  it('empty string counts as unset', async () => {
+    const res = await call({ e: env({ ELVANTO_SHARED_SECRET: '' }) });
+    expect(res.status).toBe(200);
+    expect(metaCalls()).toHaveLength(1);
+  });
+
+  it('unset: a stray ?secret= or header is ignored', async () => {
+    const res = await call({ path: `/elvanto/${TOKEN}?secret=whatever`, headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': 'whatever' } });
+    expect(res.status).toBe(200);
+  });
+
+  it('set: matching X-Webhook-Secret header is accepted', async () => {
+    const res = await call({ e: withSecret(), headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': SHARED } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ received: true });
+    expect(metaCalls()).toHaveLength(1);
+  });
+
+  it('set: matching ?secret= query param is accepted', async () => {
+    const res = await call({ e: withSecret(), path: `/elvanto/${TOKEN}?secret=${encodeURIComponent(SHARED)}` });
+    expect(res.status).toBe(200);
+    expect(metaCalls()).toHaveLength(1);
+  });
+
+  it('set: missing secret returns 401 and sends nothing', async () => {
+    const res = await call({ e: withSecret() });
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: 'unauthorized' });
+    expect(metaCalls()).toHaveLength(0);
+  });
+
+  it('set: wrong header returns 401 and sends nothing', async () => {
+    const res = await call({ e: withSecret(), headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': SHARED + 'x' } });
+    expect(res.status).toBe(401);
+    expect(metaCalls()).toHaveLength(0);
+  });
+
+  it('set: wrong ?secret= returns 401 and sends nothing', async () => {
+    const res = await call({ e: withSecret(), path: `/elvanto/${TOKEN}?secret=nope` });
+    expect(res.status).toBe(401);
+    expect(metaCalls()).toHaveLength(0);
+  });
+
+  it('set: a wrong header is not rescued by a correct ?secret=', async () => {
+    const res = await call({ e: withSecret(), path: `/elvanto/${TOKEN}?secret=${SHARED}`, headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': 'nope' } });
+    expect(res.status).toBe(401);
+  });
+
+  it('set: the path token is still required (wrong path token stays 404)', async () => {
+    const res = await call({ e: withSecret(), path: `/elvanto/${'b'.repeat(64)}?secret=${SHARED}` });
+    expect(res.status).toBe(404);
+    expect(metaCalls()).toHaveLength(0);
+  });
+
+  it('set: never logs the shared secret or the supplied value', async () => {
+    await call({ e: withSecret(), path: `/elvanto/${TOKEN}?secret=wrong-guess-abc` });
+    await call({ e: withSecret(), headers: { 'Content-Type': 'application/json', 'X-Webhook-Secret': SHARED } });
+    expectNoPii([SHARED, 'wrong-guess-abc']);
+  });
+});

@@ -40,6 +40,19 @@ nothing in this folder is ever published as a site file.
   `WEBHOOK_TOKEN` secret is not set, the Worker refuses with `503`.
 - Treat the full webhook URL as a password. Anyone who has it can post to it.
   If it leaks, generate a new token, update the secret, and update the URL in Elvanto.
+- **Optional shared secret (`ELVANTO_SHARED_SECRET`).** Off when the secret is
+  unset or empty, and behaviour is then exactly as above. When it is set, a
+  request that passed the path-token check must also carry the same value in the
+  `X-Webhook-Secret` header or the `?secret=` query parameter, compared in
+  constant time. Otherwise the Worker returns `401 {"error":"unauthorized"}`
+  and sends nothing to Meta. If both are present, the header is used. The path
+  token is still required, so a wrong path token still gets `404`.
+  Elvanto webhooks can only set a Payload URL, not custom headers, so for
+  Elvanto use the query form:
+  `https://gen-one-capi.jacobreese95.workers.dev/elvanto/<WEBHOOK_TOKEN>?secret=<ELVANTO_SHARED_SECRET>`.
+  Set it with `npx wrangler secret put ELVANTO_SHARED_SECRET`. Note that query
+  strings can end up in request logs, so this is a second factor on top of the
+  path token, not a replacement for it. To turn it off, delete the secret.
 - Only `form:submission:create` is processed. Other event types get `200` and are ignored.
 - `submission_id` must be a UUID.
 - **Ticket-type allowlist:** Elvanto's payload does not say which form was
