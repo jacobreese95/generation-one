@@ -1,0 +1,32 @@
+{
+  // EXAMPLE ONLY. Not read by wrangler (wrangler uses ./wrangler.jsonc) and never deployed by CI.
+  // Domain cutover config for generationoneict.com. See docs/domain-cutover.md.
+  //
+  // Choice: Workers CUSTOM DOMAINS, not routes.
+  // - The zone already holds a proxied AAAA generationoneict.com -> 100:: record, the placeholder
+  //   Cloudflare creates for a Workers custom domain, which is how the old summer-sun-99db Worker
+  //   is attached today. A custom domain keeps that model.
+  // - A custom domain makes the Worker the origin for the whole hostname; Cloudflare creates the
+  //   DNS record and certificate. A route needs a proxied DNS record to exist already and only
+  //   matches URL patterns.
+  // - www.generationoneict.com has no DNS record today; adding it as a custom domain creates one.
+  //
+  // Custom domains are attached in the dashboard (Worker > Settings > Domains & Routes), not by
+  // deploying this file. If Jacob prefers to attach them with wrangler, the block below can be
+  // copied into wrangler.jsonc on the cutover branch:
+  //
+  // "routes": [
+  //   { "pattern": "generationoneict.com", "custom_domain": true },
+  //   { "pattern": "www.generationoneict.com", "custom_domain": true }
+  // ],
+  //
+  // The workers.dev -> domain redirect is turned on separately with a plain-text variable
+  // CANONICAL_HOST = generationoneict.com (dashboard), or here:
+  // "vars": { "CANONICAL_HOST": "generationoneict.com" },
+  //
+  // Do NOT set "workers_dev": false: old links and the redirect source need it.
+
+  "name": "generation-one",
+  "main": "src/worker.mjs",
+  "workers_dev": true
+}

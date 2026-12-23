@@ -39,12 +39,49 @@ const REDIRECT_SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000',
 };
 
+// Canonical domain for the cutover redirects, or null when the redirects are off.
+// Off unless CANONICAL_HOST is a bare domain name (no scheme, port or path) and not a workers.dev host.
+const CANONICAL_EXEMPT_PATHS = new Set(['/robots.txt', '/sitemap.xml']);
+const HOSTNAME_RE = /^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+
+function canonicalPath(url) {
+  return (url.pathname === '/index.html' || url.pathname === '/index' ? '/' : url.pathname) + url.search;
+}
+
+export function canonicalHost(env) {
+  const raw = env && typeof env.CANONICAL_HOST === 'string' ? env.CANONICAL_HOST.trim().toLowerCase() : '';
+  if (!raw || !HOSTNAME_RE.test(raw) || raw.endsWith('.workers.dev') || raw.startsWith('www.')) return null;
+  return raw;
+}
+
 function redirect(location, status) {
   return new Response(null, { status, headers: { Location: location, ...REDIRECT_SECURITY_HEADERS } });
 }
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+
+    // Domain cutover (docs/domain-cutover.md). Both redirects are OFF unless the CANONICAL_HOST
+    // variable is set to the domain, so merging this file changes nothing on workers.dev.
+    const canonical = canonicalHost(env);
+    if (canonical) {
+      const host = url.hostname.toLowerCase();
+      const readable = request.method === 'GET' || request.method === 'HEAD';
+      // Runs before the plain-HTTP check, so http://www or http://workers.dev reach the
+      // https domain in one 301. /index.html and /index go straight to the domain's /.
+      if (readable && host === 'www.' + canonical) {
+        return redirect('https://' + canonical + canonicalPath(url), 301);
+      }
+      // generation-one.jacobreese95.workers.dev -> https://<domain>, keeping path and query.
+      // /robots.txt and /sitemap.xml stay on workers.dev so crawlers can still read them there
+      // (after the swap they point at the domain anyway). The loop guard: only workers.dev hosts
+      // are redirected, never the domain itself, and never when CANONICAL_HOST is a workers.dev host.
+      if (readable && host.endsWith('.workers.dev') && !CANONICAL_EXEMPT_PATHS.has(url.pathname)) {
+        return redirect('https://' + canonical + canonicalPath(url), 301);
+      }
+    }
+
     if (isPlainHttp(request)) {
       const target = new URL(request.url);
       target.protocol = 'https:';
@@ -54,7 +91,7 @@ export default {
     // /index.html and /index are the home page under other names. Static assets answers them with a
     // temporary 307 to /, which tells search engines the move may be undone. Answer with a permanent
     // 301 instead, keeping the query string. Plain HTTP is already handled above with one 301 to https.
-    const url = new URL(request.url);
+
     if ((request.method === 'GET' || request.method === 'HEAD') && (url.pathname === '/index.html' || url.pathname === '/index')) {
       return redirect(new URL('/' + url.search, url).toString(), 301);
     }
