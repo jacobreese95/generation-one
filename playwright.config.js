@@ -22,7 +22,7 @@ module.exports = defineConfig({
   testDir: "./tests",
   timeout: 60_000,
   fullyParallel: true,
-  workers: process.env.CI ? 2 : undefined,
+  workers: 1,
   retries: 0,
   reporter: process.env.CI ? [["list"], ["github"]] : [["list"]],
   use: {
