@@ -9,3 +9,9 @@
 
 /fonts/*
   Cache-Control: public, max-age=3600
+
+/favicon.ico
+  Cache-Control: public, max-age=3600
+
+/site.webmanifest
+  Cache-Control: public, max-age=3600
