@@ -1338,3 +1338,106 @@ html:not(.js) .video-facade { display: none; }
 
 /* Meta Pixel no-JS fallback image (was an inline style, which a CSP without 'unsafe-inline' would block) */
 .pixel-noscript { display: none; }
+
+/* ── Print (fix/print-robots) ─────────────────────────────
+   Browsers drop background colours and images when printing unless "Background graphics" is on,
+   so the dark sections printed as near-white text on white paper. Print in dark ink on white instead:
+   backgrounds off, light text recoloured navy/ink, white logo silhouettes shown in their own colours.
+   Screen styles are untouched: everything here is inside @media print. */
+@media print {
+  @page { margin: 14mm; }
+
+  html, body { background: #fff !important; color: var(--ink-text) !important; }
+
+  /* Decorative layers and controls that do nothing on paper */
+  .skip-link,
+  .hero-bg,
+  .final-bg,
+  .nav-toggle,
+  .wave-divider,
+  .pixel-noscript { display: none !important; }
+
+  /* Header: colour logo, dark links, static instead of sticky */
+  .site-nav {
+    position: static !important;
+    background: none !important;
+    border-bottom: 1px solid rgba(13, 27, 64, 0.25) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .brand-logo { filter: none !important; height: 56px; }
+  .nav-links a,
+  .js .nav-links a { color: var(--ink-navy) !important; background: none !important; }
+
+  /* Dark sections: hero, stories, final CTA, footer */
+  .hero,
+  .hero-video,
+  .hero-quote-wrap,
+  .section-dark,
+  .final-cta,
+  .site-footer { background: #fff !important; color: var(--ink-text) !important; }
+
+  .headline,
+  .section-dark .section-title,
+  .final-title,
+  .footer-brand { color: var(--ink-navy) !important; }
+
+  .eyebrow,
+  .hero-sub,
+  .hero-quote,
+  .section-dark .section-sub,
+  .quote,
+  .final-sub,
+  .t-name,
+  .footer-address,
+  .footer-sites-current { color: var(--ink-text) !important; }
+
+  .section-dark .section-label,
+  .footer-brand span,
+  .footer-sites-label,
+  .cd-num { color: var(--accent-blue) !important; }
+
+  /* Gradient text is transparent with a clipped background; print it as solid navy */
+  .headline em,
+  .hero-quote strong {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    color: var(--ink-navy) !important;
+    -webkit-text-fill-color: var(--ink-navy) !important;
+  }
+
+  .eyebrow-sep { background: rgba(13, 27, 64, 0.35) !important; }
+  .btn-ghost { color: var(--ink-navy) !important; border-color: rgba(13, 27, 64, 0.45) !important; background: none !important; }
+  .video-frame { background: none !important; border-color: rgba(13, 27, 64, 0.2) !important; box-shadow: none !important; }
+
+  .t-card,
+  .cd-unit { background: #fff !important; border-color: rgba(13, 27, 64, 0.2) !important; box-shadow: none !important; }
+  .cd-sep { color: rgba(13, 27, 64, 0.35) !important; }
+  .cd-label { color: var(--ink-muted) !important; }
+
+  .site-footer { border-top: 1px solid rgba(13, 27, 64, 0.25) !important; }
+  .footer-sites { border-top-color: rgba(13, 27, 64, 0.25) !important; }
+  .footer-sites-list a { color: var(--ink-navy) !important; }
+
+  /* Ministry bar: white silhouettes would vanish on paper, so print the logos in their own colours */
+  .ministry-bar { background: #fff !important; border-top: 2px solid var(--accent-cyan) !important; }
+  .ministry-bar a { color: var(--ink-navy) !important; }
+  /* The Church wordmark and Academy eagle files are white artwork; only the Gen One logo is coloured.
+     Turn every bar logo into a black silhouette so it shows on white paper. */
+  .ministry-bar .ministry-logo img { filter: brightness(0) !important; opacity: 0.88; }
+
+  /* Show every section even if its scroll reveal has not run, and keep cards and rows whole */
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .expect-card,
+  .t-card,
+  .schedule-row,
+  .logistics-card,
+  .countdown,
+  .video-frame,
+  figure,
+  blockquote { break-inside: avoid; page-break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+  .expect-card,
+  .logistics-card { box-shadow: none !important; }
+}

@@ -108,3 +108,69 @@ describe('HTTP -> HTTPS 301 redirect Worker', () => {
     assert.equal(simRes.headers.get('location'), 'https://127.0.0.1:8787/?a=1');
   });
 });
+
+describe('404 responses are not cached for an hour', () => {
+  function assetsWith(status, cacheControl, body = 'body') {
+    return {
+      ASSETS: {
+        async fetch() {
+          return new Response(body, {
+            status,
+            headers: {
+              'Cache-Control': cacheControl,
+              'Content-Type': 'text/html; charset=utf-8',
+              'X-Frame-Options': 'DENY',
+            },
+          });
+        },
+      },
+    };
+  }
+
+  it('replaces max-age=3600 on a 404 under /img/ with max-age=0, must-revalidate', async () => {
+    const res = await worker.fetch(
+      new Request('https://generation-one.jacobreese95.workers.dev/img/nope.png'),
+      assetsWith(404, 'public, max-age=3600', '<title>Page not found | Generation One</title>'),
+    );
+    assert.equal(res.status, 404);
+    assert.equal(res.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
+    assert.equal(res.headers.get('content-type'), 'text/html; charset=utf-8');
+    assert.equal(res.headers.get('x-frame-options'), 'DENY');
+    assert.equal(await res.text(), '<title>Page not found | Generation One</title>');
+  });
+
+  it('keeps max-age=0, must-revalidate on a 404 outside the asset folders', async () => {
+    const res = await worker.fetch(
+      new Request('https://generation-one.jacobreese95.workers.dev/no-such-page'),
+      assetsWith(404, 'public, max-age=0, must-revalidate'),
+    );
+    assert.equal(res.status, 404);
+    assert.equal(res.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
+  });
+
+  it('leaves Cache-Control on 200 asset responses unchanged', async () => {
+    const res = await worker.fetch(
+      new Request('https://generation-one.jacobreese95.workers.dev/img/logo/gen-one-logo-160.png'),
+      assetsWith(200, 'public, max-age=3600'),
+    );
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('cache-control'), 'public, max-age=3600');
+  });
+
+  it('leaves 200 and 304 HTML responses unchanged', async () => {
+    const ok = await worker.fetch(new Request('https://generation-one.jacobreese95.workers.dev/'), assetsWith(200, 'public, max-age=0, must-revalidate'));
+    assert.equal(ok.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
+    const notModified = await worker.fetch(new Request('https://generation-one.jacobreese95.workers.dev/css/styles.css'), assetsWith(304, 'public, max-age=3600', null));
+    assert.equal(notModified.status, 304);
+    assert.equal(notModified.headers.get('cache-control'), 'public, max-age=3600');
+  });
+
+  it('still redirects plain HTTP before looking at assets', async () => {
+    const res = await worker.fetch(
+      new Request('http://generation-one.jacobreese95.workers.dev/img/nope.png'),
+      assetsWith(404, 'public, max-age=3600'),
+    );
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get('location'), 'https://generation-one.jacobreese95.workers.dev/img/nope.png');
+  });
+});
