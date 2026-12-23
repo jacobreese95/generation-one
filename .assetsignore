@@ -17,3 +17,5 @@ qa.config.json
 .htmlvalidateignore
 scripts/
 tests/
+
+src/
