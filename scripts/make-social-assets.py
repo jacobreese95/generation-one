@@ -5,7 +5,7 @@ Inputs (in the repo): img/logo/gen-one-logo-320.png (full logo), fonts/poppins-6
 fonts/inter-latin-var.woff2. Colours: navy #0D1B40, deep navy #070E28, cyan #1EC4E8.
 
 Outputs:
-  img/og-image.png            1200x630 share image (logo + "A Generation Called to Rise.")
+  img/og-image.png            1200x630 share image (logo with white wordmark + "A Generation Called to Rise.")
   favicon.ico                 16/32/48 px icon mark
   img/icons/apple-touch-icon.png  180x180
   img/icons/icon-192.png, icon-512.png
@@ -23,6 +23,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 NAVY = (13, 27, 64, 255)
+# In img/logo/gen-one-logo-320.png the icon mark ends at x=263 and the wordmark starts at x=301.
+WORDMARK_X0 = 282
 
 
 def b64(p):
@@ -31,7 +33,16 @@ def b64(p):
 
 def logo_parts():
     lg = Image.open(ROOT / "img/logo/gen-one-logo-320.png").convert("RGBA")
-    full = lg.crop(lg.getbbox())
+    # Share image only: the "GENERATION ONE" wordmark is dark blue (about #003288) and reads at
+    # about 1.4:1 on the navy background. Paint it white (about 16:1), keeping its alpha so the
+    # edges stay smooth. The hexagon "1" icon keeps its brand colours. The source logo file and
+    # the icons are not changed.
+    wm = lg.copy()
+    px = wm.load()
+    for x in range(WORDMARK_X0, wm.width):
+        for y in range(wm.height):
+            px[x, y] = (255, 255, 255, px[x, y][3])
+    full = wm.crop(lg.getbbox())
     mark = lg.crop((17, 0, 261, 320))
     mark = mark.crop(mark.getbbox())
     return full, mark
