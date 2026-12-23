@@ -223,3 +223,67 @@ describe('Permanent redirect of /index.html and /index to /', () => {
     assert.equal(calls.length, 1);
   });
 });
+
+describe('Worker-generated redirects carry the security headers from _headers', () => {
+  const origin = 'https://generation-one.jacobreese95.workers.dev';
+  const expected = {
+    'content-security-policy': "default-src 'self'; script-src 'self' https://connect.facebook.net; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.facebook.com; connect-src 'self' https://www.facebook.com https://connect.facebook.net; manifest-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    'x-frame-options': 'DENY',
+    'strict-transport-security': 'max-age=31536000',
+  };
+
+  function checkHeaders(res) {
+    for (const [name, value] of Object.entries(expected)) assert.equal(res.headers.get(name), value, name);
+  }
+
+  it('matches the /* rule in _headers exactly', async () => {
+    const { readFileSync } = await import('node:fs');
+    const text = readFileSync(new URL('../_headers', import.meta.url), 'utf8');
+    const lines = text.split('\n');
+    const start = lines.findIndex((l) => l.trim() === '/*');
+    const fromFile = {};
+    for (const l of lines.slice(start + 1)) {
+      if (!/^\s+\S/.test(l)) break;
+      const i = l.indexOf(':');
+      fromFile[l.slice(0, i).trim().toLowerCase()] = l.slice(i + 1).trim();
+    }
+    assert.deepEqual(fromFile, expected);
+  });
+
+  it('adds them to the http -> https 301', async () => {
+    const { ASSETS } = makeAssets();
+    const res = await worker.fetch(new Request('http://generation-one.jacobreese95.workers.dev/?a=1'), { ASSETS });
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get('location'), origin + '/?a=1');
+    checkHeaders(res);
+  });
+
+  for (const path of ['/index.html', '/index?x=2']) {
+    it(`adds them to the ${path} -> / 301`, async () => {
+      const { ASSETS } = makeAssets();
+      const res = await worker.fetch(new Request(origin + path), { ASSETS });
+      assert.equal(res.status, 301);
+      assert.equal(res.headers.get('location'), origin + '/' + (path.includes('?') ? '?x=2' : ''));
+      checkHeaders(res);
+    });
+  }
+
+  it('adds them to HEAD redirects too', async () => {
+    const { ASSETS } = makeAssets();
+    const res = await worker.fetch(new Request(origin + '/index.html', { method: 'HEAD' }), { ASSETS });
+    assert.equal(res.status, 301);
+    checkHeaders(res);
+  });
+
+  it('leaves asset responses exactly as assets returned them', async () => {
+    const assetHeaders = { 'Content-Type': 'text/html', 'Cache-Control': 'public, max-age=0, must-revalidate', 'X-From-Assets': '1' };
+    const env = { ASSETS: { async fetch() { return new Response('page', { status: 200, headers: assetHeaders }); } } };
+    const res = await worker.fetch(new Request(origin + '/'), env);
+    assert.equal(res.status, 200);
+    assert.deepEqual([...res.headers].sort(), Object.entries(assetHeaders).map(([k, v]) => [k.toLowerCase(), v]).sort());
+    assert.equal(await res.text(), 'page');
+  });
+});
