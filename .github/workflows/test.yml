@@ -28,3 +28,12 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      # Temporary: lets the visual baseline diffs from CI be inspected. Removed before the branch is final.
+      - name: Upload Playwright output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-output
+          path: test-results/
+          if-no-files-found: ignore
