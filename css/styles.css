@@ -1509,3 +1509,54 @@ html:not(.js) .video-facade { display: none; }
 .hero-quote strong {
   background-image: linear-gradient(90deg, var(--accent-cyan), #1E8FE0);
 }
+
+/* ── Windows High Contrast / forced colors (fix/forced-colors) ───────────
+   In forced-colors mode the browser replaces colours with the user's palette and drops
+   background images, but CSS filters still apply. The header logo and ministry bar logos are
+   white because of filter: brightness(0) invert(1), so they disappeared on the forced white
+   background, and so did the menu icon, whose bars are drawn with a white background.
+   Buttons drawn only with a gradient lost their shape. Normal colours are untouched:
+   everything here is inside @media (forced-colors: active). */
+@media (forced-colors: active) {
+  /* Logos: dark silhouette in the user's text colour instead of white */
+  .brand-logo,
+  .ministry-bar .ministry-logo img {
+    filter: none;
+    forced-color-adjust: none;
+  }
+  .brand-logo { filter: brightness(0); }
+  .ministry-bar .ministry-logo img { filter: brightness(0); }
+  /* Dark high-contrast themes: light silhouette instead */
+  @media (prefers-color-scheme: dark) {
+    .brand-logo,
+    .ministry-bar .ministry-logo img { filter: brightness(0) invert(1); }
+  }
+
+  /* Menu icon bars */
+  .nav-toggle-bars,
+  .nav-toggle-bars::before,
+  .nav-toggle-bars::after { background: CanvasText; }
+  .nav-open .nav-toggle-bars { background: transparent; }
+  .nav-toggle { border-color: ButtonText; }
+
+  /* Buttons that rely on a gradient or faint border keep a visible outline */
+  .btn-primary,
+  .nav-cta,
+  .btn-ghost {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+
+  /* Cards, tiles and tags drawn with faint translucent borders */
+  .expect-card,
+  .t-card,
+  .logistics-card,
+  .cd-unit,
+  .video-frame { border: 1px solid CanvasText; }
+
+  .site-nav,
+  .js .nav-open .nav-links { border-bottom: 1px solid CanvasText; }
+  .ministry-bar { border-top: 2px solid CanvasText; }
+}
