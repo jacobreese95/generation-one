@@ -28,6 +28,9 @@ module.exports = defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     browserName: "chromium",
+    // Grayscale text antialiasing everywhere. Without it, CI's Chromium drew coloured subpixel (LCD)
+    // fringes on text in forced-colors mode while this box drew grayscale text, so those baselines differed.
+    launchOptions: { args: ["--disable-lcd-text"] },
     serviceWorkers: "block",
   },
   webServer: {
