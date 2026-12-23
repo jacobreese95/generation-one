@@ -174,3 +174,52 @@ describe('404 responses are not cached for an hour', () => {
     assert.equal(res.headers.get('location'), 'https://generation-one.jacobreese95.workers.dev/img/nope.png');
   });
 });
+
+describe('Permanent redirect of /index.html and /index to /', () => {
+  const origin = 'https://generation-one.jacobreese95.workers.dev';
+  for (const path of ['/index.html', '/index']) {
+    it(`redirects ${path} to / with 301 without asking assets`, async () => {
+      const { ASSETS, calls } = makeAssets();
+      const res = await worker.fetch(new Request(origin + path), { ASSETS });
+      assert.equal(res.status, 301);
+      assert.equal(res.headers.get('location'), origin + '/');
+      assert.equal(calls.length, 0);
+    });
+  }
+
+  it('keeps the query string', async () => {
+    const { ASSETS } = makeAssets();
+    const res = await worker.fetch(new Request(origin + '/index.html?utm_source=x&b=2'), { ASSETS });
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get('location'), origin + '/?utm_source=x&b=2');
+  });
+
+  it('redirects HEAD requests too', async () => {
+    const { ASSETS } = makeAssets();
+    const res = await worker.fetch(new Request(origin + '/index', { method: 'HEAD' }), { ASSETS });
+    assert.equal(res.status, 301);
+  });
+
+  it('sends plain HTTP /index.html to https:// /index.html first, then the https request gets the 301 to /', async () => {
+    const { ASSETS } = makeAssets();
+    const res = await worker.fetch(new Request('http://generation-one.jacobreese95.workers.dev/index.html'), { ASSETS });
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get('location'), origin + '/index.html');
+  });
+
+  it('leaves /, /404.html and other paths to assets', async () => {
+    for (const path of ['/', '/404.html', '/index.htm', '/Index.html', '/css/index.html']) {
+      const { ASSETS, calls } = makeAssets();
+      const res = await worker.fetch(new Request(origin + path), { ASSETS });
+      assert.equal(res.status, 200, path);
+      assert.equal(calls.length, 1, path);
+    }
+  });
+
+  it('does not redirect POST to /index.html', async () => {
+    const { ASSETS, calls } = makeAssets();
+    const res = await worker.fetch(new Request(origin + '/index.html', { method: 'POST' }), { ASSETS });
+    assert.equal(res.status, 200);
+    assert.equal(calls.length, 1);
+  });
+});
